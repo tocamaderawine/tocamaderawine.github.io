@@ -275,6 +275,13 @@ body.offline .livestat i{background:var(--low)}
 .lrow .lq b{font-family:var(--display);font-weight:700;font-size:26px;line-height:1}
 .lrow .lq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lrow .lq.r span,.lrow .lq.r b{color:var(--out)}
+.lrow.dim{opacity:.62}
+.lrow .lq.g b,.lrow .lq.g span{color:var(--ok,#8FB98A)}
+.drops{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 0}
+.drops button{border:1px solid var(--line-2);border-radius:99px;background:none;color:var(--muted);font-size:13px;padding:6px 11px;min-height:34px}
+.ordsel{width:100%;min-height:46px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;padding:0 10px}
+.step input.txt{font-family:inherit;font-size:16px;font-weight:400;text-align:left;padding:10px}
+.ordline{color:var(--accent)}
 .empty{color:var(--muted);padding:18px 2px}
 #copyOut{width:100%;min-height:120px;background:var(--bg);color:var(--text);border:1px solid var(--line-2);border-radius:10px;margin-top:8px;display:none;font:13px/1.4 ui-monospace,monospace;padding:8px}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px}
@@ -570,10 +577,11 @@ function applySync(y,countsOnly){
   // Counts go to the wine, not the slot, so a wine moved to another slot keeps its house count.
   const keyOf=(id,it)=>it.k||it.w||origW(id), K={};
   for(const id in y.items){ const it=y.items[id]; if(!it||!("c" in it)) continue; const k=keyOf(id,it); if(k&&!(k in K)) K[k]=it.c; }
-  const setC=(s,c)=>{ if(countsOnly&&s.ct>y.t) return; s.c=(c==null?null:c); s.ct=y.t; };
+  const up=new Map(), setC=(s,c,id)=>{ if(countsOnly&&s.ct>y.t) return; if(!up.has(id)) up.set(id,s.c); s.c=(c==null?null:c); s.ct=y.t; };
   for(const id in S.slots){ const s=S.slots[id], it=y.items[id];
-    if(s.w&&(s.w in K)) setC(s,K[s.w]);
-    else if(it&&("c" in it)){ const k=keyOf(id,it); if(!k||k===s.w||(!s.w&&cnorm(s.n)===cnorm(defaultName(id)))) setC(s,it.c); } }
+    if(s.w&&(s.w in K)) setC(s,K[s.w],id);
+    else if(it&&("c" in it)){ const k=keyOf(id,it); if(!k||k===s.w||(!s.w&&cnorm(s.n)===cnorm(defaultName(id)))) setC(s,it.c,id); } }
+  for(const [id,prev] of up) delivered(id,prev);
   if(y.clearLogBefore) S.log=S.log.filter(e=>e.t>=y.clearLogBefore);
   S.syncT=y.t; S.sync={src:y.src||"",audit:y.audit||"",t:y.t};
   return true;
@@ -699,10 +707,10 @@ function fbNormalize(r){
   for(const sec of fbList(r.sections)){ if(!sec||sec.id==null) continue; s.sections.push({id:String(sec.id),cols:fbList(sec.cols).map(String),rows:fbList(sec.rows).map(Number)}); }
   if(!s.sections.length) s.sections=defaultState().sections;
   const src=r.slots||{};
-  for(const sec of s.sections) for(const row of sec.rows) for(const c of sec.cols){ const id=row+c, d=src[id]||{}, o={n:d.n==null?"":String(d.n),c:d.c==null?null:+d.c,p:d.p==null?1:+d.p}; if(d.w) o.w=d.w; if(d.vt) o.vt=d.vt; if(d.ct) o.ct=+d.ct; s.slots[id]=o; }
+  for(const sec of s.sections) for(const row of sec.rows) for(const c of sec.cols){ const id=row+c, d=src[id]||{}, o={n:d.n==null?"":String(d.n),c:d.c==null?null:+d.c,p:d.p==null?1:+d.p}; if(d.w) o.w=d.w; if(d.vt) o.vt=d.vt; if(d.ct) o.ct=+d.ct; if(d.o&&d.o.s) o.o=d.o; s.slots[id]=o; }
   return s;
 }
-function fbSlotOut(s){ if(!s) return null; const o={n:s.n||"",p:s.p==null?1:s.p}; if(s.c!=null) o.c=s.c; if(s.ct) o.ct=s.ct; if(s.w) o.w=s.w; if(s.vt) o.vt=s.vt; return o; }
+function fbSlotOut(s){ if(!s) return null; const o={n:s.n||"",p:s.p==null?1:s.p}; if(s.c!=null) o.c=s.c; if(s.ct) o.ct=s.ct; if(s.w) o.w=s.w; if(s.vt) o.vt=s.vt; if(s.o&&s.o.s) o.o=s.o; return o; }
 function fbStateOut(){ const o={v:1,rev:S.rev||Date.now(),sections:S.sections,slots:{}}; for(const id in S.slots) o.slots[id]=fbSlotOut(S.slots[id]); if(S.syncT) o.syncT=S.syncT; if(S.sync) o.sync=S.sync; if(S.layT) o.layT=S.layT; return o; }
 function fbLogBuild(){ const m=Object.assign({},fb.logs.v&&typeof fb.logs.v==="object"?fb.logs.v:{},fb.pend); S.log=Object.entries(m).filter(([k,e])=>e&&e.t).map(([k,e])=>Object.assign({},e,{_k:k})).sort((a,b)=>a.t-b.t); }
 function fbAdopt(){ // rebuild what's on screen from the shared copy, keeping any edit of ours that hasn't been sent yet
@@ -1015,16 +1023,24 @@ document.getElementById("acct").onclick=()=>{ acctOpen=!acctOpen; acctMsg=""; if
 
 /* ---------- actions ---------- */
 function logEvent(id,d){ if(LIVE){ fbLog(id,d); return; } S.log.push({t:Date.now(),id,n:slot(id).n,d}); if(S.log.length>1500) S.log=S.log.slice(-1500); }
-function setAll(id,v){ const now=Date.now(); sibs(id).forEach(k=>{ if(S.slots[k]){ S.slots[k].c=v; S.slots[k].ct=now; } }); }
+function setAll(id,v){ const now=Date.now(), prev=slot(id).c; sibs(id).forEach(k=>{ if(S.slots[k]){ S.slots[k].c=v; S.slots[k].ct=now; } }); delivered(id,prev); }
+/* Order status per wine (kept on each of its slots): plan = to order (on the budget sheet), hold = waiting (backorder),
+   ord = on order, drop = not reordering. A delivery (the count going up to par or more) clears plan and ord. */
+const ORD={plan:"To order",hold:"Waiting",ord:"On order",drop:"Not reordering"};
+function orderOf(id){ for(const k of sibs(id)){ const o=S.slots[k]&&S.slots[k].o; if(o&&ORD[o.s]) return o; } return null; }
+function setOrder(id,o){ const g=sibs(id); g.forEach(k=>{ const s=S.slots[k]; if(!s) return; if(o&&ORD[o.s]) s.o=Object.assign({},o); else delete s.o; }); touch(g); renderAll(true); }
+function delivered(id,prev){ const s=S.slots[id], o=orderOf(id); if(!s||!o||(o.s!=="ord"&&o.s!=="plan")||s.c==null) return;
+  const need=sibs(id).reduce((a,k)=>a+slot(k).p,0); if((prev==null||s.c>prev)&&s.c>=need&&s.c>0) sibs(id).forEach(k=>{ if(S.slots[k]) delete S.slots[k].o; }); }
+function ordText(o){ if(!o) return ""; const q=+o.q||0; return ORD[o.s]+(o.s==="ord"&&q?" · "+q+" coming":o.s==="plan"&&q?" · "+q+" planned":"")+(o.n?" · "+o.n:""); }
 function pull(id){ const s=slot(id); if(s.c>0) logEvent(id,-1); setAll(id,(s.c==null||s.c<=0)?0:Math.max(0,Math.round((s.c-1)*100)/100)); touch(sibs(id)); renderAll(); }
 function add(id){ const s=slot(id); logEvent(id,1); setAll(id,(s.c==null?0:s.c)+1); touch(sibs(id)); renderAll(); }
 function setCount(id,v){ setAll(id,(v===""||isNaN(v))?null:Math.max(0,Math.round(+v*100)/100)); touch(sibs(id)); renderAll(); }
 function setPar(id,v){ const s=S.slots[id]; if(!s) return; s.p=Math.max(0,Math.round(+v||0)); touch([id]); renderAll(); }
 function setName(id,v){ const s=S.slots[id]; if(!s) return; s.n=v.trim(); touch([id]); renderAll(); showToast(id+" renamed. Same bottles and count."); }
-function newWine(id,v){ const s=S.slots[id]; if(!s) return; s.n=v.trim(); delete s.w; delete s.vt; s.c=null; delete s.ct; touch([id]); renderAll(); showToast(s.n?id+" is now "+s.n+". Not counted yet.":id+" is now empty."); }
+function newWine(id,v){ const s=S.slots[id]; if(!s) return; s.n=v.trim(); delete s.w; delete s.vt; delete s.o; s.c=null; delete s.ct; touch([id]); renderAll(); showToast(s.n?id+" is now "+s.n+". Not counted yet.":id+" is now empty."); }
 function linkWine(id,src){ const s=S.slots[id], o=S.slots[src]; if(!s||!o||id===src||!o.n) return; const ch=[id];
   if(!o.w){ o.w="~"+o.n.trim(); ch.push(src); }  // a wine that isn't in Bevager can still share one count
-  s.n=o.n; s.w=o.w; if(o.vt) s.vt=o.vt; else delete s.vt; s.c=(o.c==null?null:o.c); if(o.ct) s.ct=o.ct; else delete s.ct;
+  s.n=o.n; s.w=o.w; if(o.vt) s.vt=o.vt; else delete s.vt; s.c=(o.c==null?null:o.c); if(o.ct) s.ct=o.ct; else delete s.ct; const os=orderOf(src); if(os) s.o=Object.assign({},os); else delete s.o;
   touch(ch); renderAll(); const oh=onHand(id); showToast(id+" now holds "+s.n+". House count "+(oh==null?"not known yet":oh)+", shared with "+sibs(id).filter(k=>k!==id).join(", ")+"."); }
 function wineGroups(id){ const g=new Map();
   for(const x of slotList()){ const d=S.slots[x.id]; if(!d||!d.n) continue; const key=d.w||("n:"+cnorm(d.n)); if(!g.has(key)) g.set(key,{src:x.id,ids:[],n:d.n,w:bevName(d),vt:d.vt||"",hay:nrm(d.n+" "+(d.w||"")+" "+(d.vt||""))}); g.get(key).ids.push(x.id); }
@@ -1449,7 +1465,7 @@ function shelfHtml(id){
     <div class="acts"><button class="took" id="took">Took one</button>${PICK===id?pick:`<button class="rst" id="rst">${h==null?"Count this slot":"Restocked or recount"}</button>`}</div>`;
 }
 function renderDetail(keepFocus){
-  const ae=document.activeElement; if(keepFocus&&ae&&ae.tagName==="INPUT"&&(ae.id==="dName"||ae.id==="dCount"||ae.id==="pmore")) return;
+  const ae=document.activeElement; if(keepFocus&&ae&&ae.tagName==="INPUT"&&(ae.id==="dName"||ae.id==="dCount"||ae.id==="pmore"||ae.id==="dOrdN"||ae.id==="dOrdQ")) return;
   if(PICK!==sel){ PICK=null; MORE=false; }
   const s=slot(sel), st=status(sel), wi=typeof info==="function"&&info(sel), f=factFor(sel);
   const meta=[wi&&wi.g, wi&&wi.r&&(wi.r+(wi.c&&wi.r.indexOf(wi.c)<0?", "+wi.c:"")), s.vt].filter(Boolean).join(" · ");
@@ -1459,10 +1475,16 @@ function renderDetail(keepFocus){
       <div class="wpick"><input id="dName" type="text" value="${esc(s.n)}" placeholder="Wine in this slot" aria-label="Wine in this slot" autocomplete="off" spellcheck="false"><div id="wlist" class="wlist" role="listbox" hidden></div></div>
       <div class="rowctl"><div class="ctl"><label for="dCount">Building count</label><div class="step"><input id="dCount" inputmode="decimal" value="${s.c==null?"":onHand(sel)}" placeholder="?"></div></div>
       <div class="ctl"><label for="dPar">Par</label><div class="step"><button id="pminus" aria-label="Lower par">−</button><input id="dPar" inputmode="numeric" value="${s.p}"><button id="pplus" aria-label="Raise par">+</button></div></div></div>
-      <p class="note">Typing a building count corrects it. The weekly Bevager audit replaces it.</p></div>`
+
+      <div class="ctl" style="margin-top:10px"><label for="dOrd">Reorder</label><select id="dOrd" class="ordsel">${[["","By par"],["plan","To order (on the budget)"],["hold","Waiting (backorder)"],["ord","On order"],["drop","Don't reorder"]].map(([v,t])=>`<option value="${v}"${(orderOf(sel)||{}).s===v||(!orderOf(sel)&&!v)?" selected":""}>${t}</option>`).join("")}</select></div>
+      ${orderOf(sel)?`<div class="rowctl" style="grid-template-columns:1fr 2fr;margin-top:8px"><div class="ctl"><label for="dOrdQ">Bottles</label><div class="step"><input id="dOrdQ" inputmode="numeric" value="${+orderOf(sel).q||""}" placeholder="#"></div></div><div class="ctl"><label for="dOrdN">Note</label><div class="step"><input id="dOrdN" class="txt" type="text" value="${esc(orderOf(sel).n||"")}" placeholder="e.g. 12/01 SGWS #926"></div></div></div>`:""}
+      <p class="note">Typing a building count corrects it. The weekly Bevager audit replaces it. On order and To order clear themselves when a delivery brings the count back to par.</p></div>`
     :`<div class="edit"><div class="wpick"><input id="dName" type="text" value="${esc(s.n)}" placeholder="Wine in this slot" aria-label="Wine in this slot" autocomplete="off" spellcheck="false"><div id="wlist" class="wlist" role="listbox" hidden></div></div>
       <div class="rowctl"><div class="ctl"><label for="dCount">On hand</label><div class="step"><button id="minus" aria-label="Pulled one bottle">−</button><input id="dCount" inputmode="numeric" value="${s.c==null?"":s.c}" placeholder="?"><button id="plus" aria-label="Added one bottle">+</button></div></div>
       <div class="ctl"><label for="dPar">Par</label><div class="step"><button id="pminus" aria-label="Lower par">−</button><input id="dPar" inputmode="numeric" value="${s.p}"><button id="pplus" aria-label="Raise par">+</button></div></div></div>
+
+      <div class="ctl" style="margin-top:10px"><label for="dOrd">Reorder</label><select id="dOrd" class="ordsel">${[["","By par"],["plan","To order (on the budget)"],["hold","Waiting (backorder)"],["ord","On order"],["drop","Don't reorder"]].map(([v,t])=>`<option value="${v}"${(orderOf(sel)||{}).s===v||(!orderOf(sel)&&!v)?" selected":""}>${t}</option>`).join("")}</select></div>
+      ${orderOf(sel)?`<div class="rowctl" style="grid-template-columns:1fr 2fr;margin-top:8px"><div class="ctl"><label for="dOrdQ">Bottles</label><div class="step"><input id="dOrdQ" inputmode="numeric" value="${+orderOf(sel).q||""}" placeholder="#"></div></div><div class="ctl"><label for="dOrdN">Note</label><div class="step"><input id="dOrdN" class="txt" type="text" value="${esc(orderOf(sel).n||"")}" placeholder="e.g. 12/01 SGWS #926"></div></div></div>`:""}
       <p class="note">− logs a bottle pulled and + logs a bottle added. Typing a number corrects the count without logging.</p></div>`;
   const oldCount=!LIVE&&readOnly&&s.n?`<p class="bld">${s.c==null?"Not counted yet.":`On hand <b>${s.c}</b> · par ${s.p}`}</p>`:"";
   document.getElementById("detail").innerHTML=
@@ -1471,6 +1493,7 @@ function renderDetail(keepFocus){
     <div><h2 class="wname${s.n?"":" open"}">${esc(s.n||"Open slot")}</h2>${meta?`<div class="wmeta">${esc(meta)}</div>`:""}${pill}</div>
     ${f?`<div class="guide"><button class="avbtn" aria-label="Tap Ben for one of his moves">${avatarNow()}</button><p class="say">${esc(f)}</p></div>`:""}
     ${LIVE&&s.n?`<div class="hair"></div>${shelfHtml(sel)}`:oldCount}
+    ${s.n&&orderOf(sel)?`<p class="note ordline">${esc(ordText(orderOf(sel)))}</p>`:""}
     ${s.w?`<p class="note">${bevName(s)?"Bevager: "+esc(bevName(s))+(s.vt?" · "+esc(s.vt):""):"Not in Bevager"}${sibs(sel).length>1?" · stock shared with "+sibs(sel).filter(k=>k!==sel).join(", "):""}</p>`:""}
     <p class="note">${esc(whereText(sel))}</p>
     ${editor}
@@ -1480,6 +1503,9 @@ function renderDetail(keepFocus){
   on("minus","onclick",()=>pull(sel)); on("plus","onclick",()=>add(sel));
   on("pminus","onclick",()=>setPar(sel,slot(sel).p-1)); on("pplus","onclick",()=>setPar(sel,slot(sel).p+1));
   on("dCount","onchange",e=>setCount(sel,e.target.value)); on("dPar","onchange",e=>setPar(sel,e.target.value));
+  on("dOrd","onchange",e=>{ const v=e.target.value, o=orderOf(sel); setOrder(sel,v?{s:v,q:o&&o.q||(v==="drop"?0:(restockRows(true).find(r=>r.slots.includes(sel))||{}).need||0),n:o&&o.n||"",t:Date.now()}:null); });
+  on("dOrdQ","onchange",e=>{ const o=orderOf(sel); if(o) setOrder(sel,Object.assign({},o,{q:Math.max(0,Math.round(+e.target.value||0))})); });
+  on("dOrdN","onchange",e=>{ const o=orderOf(sel); if(o) setOrder(sel,Object.assign({},o,{n:e.target.value.trim().slice(0,80)})); });
   { const nm=$("dName"), wl=$("wlist"); if(nm&&wl){
     nm.oninput=()=>wlistShow(sel); nm.onfocus=()=>wlistShow(sel);
     nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); const f=wl.querySelector("[data-wact]"); if(f) wpick(f); } else if(e.key==="Escape"){ nm.value=slot(sel).n; wlistHide(); nm.blur(); } };
@@ -1517,9 +1543,16 @@ document.getElementById("v-sheet").addEventListener("change",e=>{ const i=e.targ
 document.getElementById("v-sheet").addEventListener("keydown",e=>{ const i=e.target.closest("input[data-h]"); if(!i||e.key!=="Enter") return; e.preventDefault(); const all=[...document.querySelectorAll("#v-sheet input[data-h]")], n=all[all.indexOf(i)+1]; i.blur(); if(n) n.focus(); });
 document.getElementById("v-sheet").onclick=e=>{ if(e.target.closest("#cmode")){ COUNTING=!COUNTING; renderSheet(); return; } if(e.target.closest("input[data-h],.cntin")) return; const a=e.target.closest("[data-add]"); if(a){ addRow(a.dataset.add); openSlot(sel); return; }
   const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); };
-function restockRows(){
-  const by={}; for(const s of slotList()){ const st=status(s.id); if(st!=="low"&&st!=="out") continue; const d=slot(s.id); const k=(d.w||d.n).toLowerCase(); const g=(by[k]=by[k]||{n:d.n,w:d.w,slots:[],have:0,par:0}); g.slots.push(s.id); g.have=d.w?onHand(s.id):g.have+onHand(s.id); g.par+=d.p; }
-  return Object.values(by).map(x=>({...x,need:Math.ceil(Math.round((x.par-x.have)*100)/100)})).sort((a,b)=>(a.have===0?0:1)-(b.have===0?0:1)||b.need-a.need||a.n.localeCompare(b.n));
+// all=false: only wines to order (on the budget, or below par with no status). all=true: every group, each row with g = plan|below|hold|ord|drop.
+function restockRows(all){
+  const by={}; for(const s of slotList()){ const d=slot(s.id); if(!d.n) continue; const st=status(s.id), o=orderOf(s.id), low=st==="low"||st==="out";
+    if(!low&&!(o&&o.s!=="drop")) continue;
+    const k=(d.w||d.n).toLowerCase(), oh=onHand(s.id); const g=(by[k]=by[k]||{n:d.n,w:d.w,slots:[],have:0,par:0,o,low:false}); g.slots.push(s.id); g.low=g.low||low;
+    g.have=oh==null?g.have:(d.w?oh:g.have+oh); g.par+=d.p; }
+  const rows=Object.values(by).map(x=>{ const need=Math.max(0,Math.ceil(Math.round((x.par-x.have)*100)/100)), q=x.o&&+x.o.q||0;
+    return {...x,need,g:x.o?x.o.s:"below",qty:x.o&&(x.o.s==="plan"||x.o.s==="ord"||x.o.s==="hold")&&q?q:need}; })
+    .sort((a,b)=>(a.have<=0?0:1)-(b.have<=0?0:1)||b.qty-a.qty||a.n.localeCompare(b.n));
+  return all?rows:rows.filter(r=>r.g==="plan"||r.g==="below");
 }
 function bringRows(){
   if(!LIVE) return [];
@@ -1531,10 +1564,10 @@ function bringRows(){
 }
 let RSEG=null;
 function renderRestock(){
-  const rows=restockRows(), unk=slotList().filter(s=>status(s.id)==="unk").length, br=bringRows();
+  const allRows=restockRows(true), rows=allRows.filter(r=>r.g==="plan"||r.g==="below"), unk=slotList().filter(s=>status(s.id)==="unk").length, br=bringRows();
   const wineSlots=slotList().filter(s=>slot(s.id).n), uncounted=LIVE?wineSlots.filter(s=>here(s.id)==null).length:0;
   if(!LIVE) RSEG="re"; else if(!RSEG) RSEG="up";
-  let h=`<div class="ph2"><div><h2>Restock</h2><p>${RSEG==="up"?"Wall by wall, bottom to top. One trip.":"Whole-building stock below par."}</p></div><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
+  let h=`<div class="ph2"><div><h2>Restock</h2><p>${RSEG==="up"?"Wall by wall, bottom to top. One trip.":"What to order, what's coming and what's left off."}</p></div><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
     <p class="note" id="copied" style="margin:4px 4px 0"></p><textarea id="copyOut" readonly aria-label="Restock list text"></textarea>`;
   if(LIVE) h+=`<div class="seg subseg" role="tablist" aria-label="Restock lists"><button role="tab" data-rs="up" aria-selected="${RSEG==="up"}">Bring up · ${br.length}</button><button role="tab" data-rs="re" aria-selected="${RSEG==="re"}">Reorder · ${rows.length}</button></div>`;
   if(RSEG==="up"){
@@ -1546,14 +1579,25 @@ function renderRestock(){
         h+=`<button class="lrow" data-slot="${r.id}"><span class="lc">${r.id}</span><span class="lm"><b>${esc(r.n)}</b><small class="${none?"r":r.h===0||short?"a":""}">${esc(sub)}</small></span>${none?`<span class="lq r"><span>Reorder</span></span>`:`<span class="lq"><b>${r.bring==null?"Fill":r.bring}</b><span>Bring</span></span>`}</button>`; } }
     if(uncounted&&uncounted<wineSlots.length) h+=`<p class="note" style="margin-top:12px">${uncounted} of ${wineSlots.length} wine slots haven't been counted, so they can't show up here.</p>`;
   } else {
-    if(!rows.length) h+=`<p class="empty">Nothing counted is below par.</p>`;
-    else h+=`<div style="margin-top:8px">`+rows.map(r=>`<button class="lrow" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0?"r":""}">${r.have<=0?"Out":"Have "+r.have+" · par "+r.par}${r.slots.length>1?" · slots "+r.slots.join(", "):""}</small></span><span class="lq${r.have<=0?" r":""}"><b>${r.need}</b><span>Order</span></span></button>`).join("")+`</div>`;
+    const grp=k=>allRows.filter(r=>r.g===k), stock=r=>(r.have<=0?"Out":"Have "+r.have+" · par "+r.par)+(r.slots.length>1?" · slots "+r.slots.join(", "):"");
+    const row=(r,right,cls,sub)=>`<button class="lrow${cls?" "+cls:""}" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0&&cls!=="dim"?"r":""}">${esc(sub||stock(r))}</small></span>${right}</button>`;
+    const sec=(t,sub,list,fn)=>list.length?`<div class="wallh"><b>${t}</b><span>${sub}</span></div>`+list.map(fn).join(""):"";
+    const P=grp("plan"), B=grp("below"), Hd=grp("hold"), O=grp("ord"), D=grp("drop");
+    if(!P.length&&!B.length) h+=`<p class="empty">Nothing to order right now.</p>`;
+    h+=sec("To order",P.length+" on the budget",P,r=>row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.qty}</b><span>Order</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
+    h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.need}</b><span>Order</span></span>`));
+    h+=sec("Waiting",Hd.length+" held",Hd,r=>row(r,`<span class="lq"><span>Wait</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
+    h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:"")));
+    if(D.length) h+=`<div class="wallh"><b>Not reordering</b><span>${D.length} out, left off</span></div><div class="drops">`+D.map(r=>`<button data-slot="${r.slots[0]}" title="${esc(r.o.n||"")}">${esc(r.n)}</button>`).join("")+`</div>`;
     if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
   }
   const el=document.getElementById("v-restock"); el.innerHTML=h;
   document.getElementById("copy").onclick=()=>{ const d=new Date().toLocaleDateString();
     const up=br.length?"Bring up to the tower "+d+"\n"+br.map(r=>`${r.id}  ${r.n}: ${r.bring==null?"fill it":r.bring>0?"bring "+r.bring:"none in back"} (has ${r.h}${r.f?" of "+r.f:""})`).join("\n")+"\n\n":"";
-    const txt=up+(rows.length?"Reorder "+d+"\n"+rows.map(r=>`${r.need} x ${r.w||r.n} (${r.slots.join(", ")}) have ${r.have}, par ${r.par}`).join("\n"):"Reorder: nothing below par.");
+    const line=r=>`${r.qty} x ${r.w&&r.w[0]!=="~"?r.w:r.n} (${r.slots.join(", ")}) have ${r.have}, par ${r.par}`, by=k=>allRows.filter(r=>r.g===k);
+    const more=[["On order",by("ord"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Waiting",by("hold"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Not reordering",by("drop"),r=>`${r.n} (${r.slots.join(", ")})`+(r.o.n?" · "+r.o.n:"")]]
+      .filter(x=>x[1].length).map(x=>"\n\n"+x[0]+"\n"+x[1].map(x[2]).join("\n")).join("");
+    const txt=up+(rows.length?"Reorder "+d+"\n"+rows.map(r=>line(r)+(r.o&&r.o.n?" · "+r.o.n:"")).join("\n"):"Reorder: nothing to order.")+more;
     const out=document.getElementById("copyOut"), msg=document.getElementById("copied");
     const fallback=()=>{ out.style.display="block"; out.value=txt; out.select(); msg.textContent="Select the text below and copy it."; };
     try{ navigator.clipboard.writeText(txt).then(()=>{ msg.textContent="Copied."; },fallback); }catch(e){ fallback(); } };
