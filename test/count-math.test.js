@@ -142,3 +142,17 @@ test("search: caymas finds Caymus, short tokens stay exact, and a name match ran
   assert.equal(CM.hitRank("2005 Sociando Mallet", "cab"), 2);
   assert.equal(CM.hitRank("Caymus Cabernet", "caymus"), 0);
 });
+
+test("a tap stored as w: n:<normalized name> comes off the house count when used() agrees with wineKey()", () => {
+  const slot = { id: "228A", n: "Felseneck Riesling", c: 4, ct: 100 };
+  const w = CM.wineKey(slot, slot.id);
+  assert.equal(w, "n:felseneckriesling");
+  const idx = CM.indexLog([{ t: 200, id: "228A", d: -1, src: "tap", w }]);
+  // Old caller passed slot.w, which is missing, so the tap was not counted.
+  assert.equal(CM.used(idx, 100, slot.w || "", [slot.id]), 0);
+  assert.equal(CM.onHand(slot.c, CM.used(idx, 100, slot.w || "", [slot.id])), 4);
+  // Passing wineKey() subtracts the bottle.
+  const used = CM.used(idx, 100, w, [slot.id]);
+  assert.equal(used, 1);
+  assert.equal(CM.onHand(slot.c, used), 3);
+});
