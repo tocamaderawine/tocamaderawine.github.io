@@ -58,6 +58,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 h1{margin:0;font-family:var(--serif);font-weight:600;font-size:32px;line-height:1;letter-spacing:0}
 .livestat{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding-bottom:4px;max-width:55%;text-align:right}
 .livestat i{width:7px;height:7px;border-radius:50%;background:var(--text);flex:none}
+#qwait{color:var(--accent);font-weight:600}
 body.offline .livestat i{background:var(--low)}
 
 /* status pills */
@@ -119,6 +120,7 @@ body.offline .livestat i{background:var(--low)}
 .tile.sel{border:1.5px solid var(--accent);background:#231E1C;box-shadow:0 0 0 3px rgba(214,190,140,.16)}
 .tile.sel .tc{color:var(--accent);font-weight:700}
 .tile.pull{box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(214,190,140,.45)}
+.tile .tcn{font-family:var(--display);font-weight:700;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
 .doorline{grid-column:1/-1;display:flex;align-items:center;gap:8px;height:14px}
 .doorline::before,.doorline::after{content:"";flex:1;border-top:1px dashed rgba(214,190,140,.55)}
 .doorline span{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
@@ -213,8 +215,11 @@ body.offline .livestat i{background:var(--low)}
 .bld{font-size:13px;color:var(--muted);margin:0}
 .bld b{color:var(--text);font-weight:600}
 .acts{display:flex;flex-direction:column;gap:10px}
-.took{min-height:60px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:600;letter-spacing:.01em;touch-action:manipulation}
+.tookrow{display:flex;gap:8px;align-items:stretch}
+.took{flex:1;min-height:60px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:600;letter-spacing:.01em;touch-action:manipulation}
 .took:active{transform:scale(.985)}
+.tookn{flex:none;min-width:54px;min-height:60px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel-2);font-family:var(--display);font-size:22px;font-weight:700;touch-action:manipulation}
+.tookn:active{transform:scale(.985)}
 .rst{min-height:50px;border:1px solid var(--line-2);border-radius:14px;background:none;color:var(--text);font-size:16px;font-weight:500}
 .pick{border:1px solid var(--line);border-radius:14px;padding:12px;background:#171314}
 .pick p{margin:0 0 10px;font-weight:600}
@@ -276,6 +281,7 @@ body.offline .livestat i{background:var(--low)}
 .lrow .lq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lrow .lq.r span,.lrow .lq.r b{color:var(--out)}
 .lrow.dim{opacity:.62}
+button.rcv{margin:0 0 8px 62px}
 .lrow .lq.g b,.lrow .lq.g span{color:var(--ok,#8FB98A)}
 .drops{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 0}
 .drops button{border:1px solid var(--line-2);border-radius:99px;background:none;color:var(--muted);font-size:13px;padding:6px 11px;min-height:34px}
@@ -329,6 +335,25 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .rv .ok{border:1px solid var(--accent);color:var(--accent)}
 .rv .no{border:1px solid var(--out);color:var(--out)}
 .rvh{font-family:var(--serif);font-size:20px;font-weight:600;margin:18px 0 4px;color:var(--muted)}
+.phonerj{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.phonerj button{min-height:36px;border:1px solid var(--out);border-radius:10px;background:none;color:var(--out);font-size:13px;font-weight:600;padding:4px 10px}
+#labels{display:none}
+body.labels{background:#f4f0ea;color:#1a1614;padding:16px}
+body.labels #labels{display:block}
+body.labels > *:not(#labels){display:none!important}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.lab{break-inside:avoid;border:1px dashed #b9aea4;border-radius:8px;padding:8px;background:#fff;color:#1a1614;display:flex;gap:8px;align-items:center}
+.lab svg{width:96px;height:96px;flex:none}
+.lab b{font-family:var(--display);font-size:22px;letter-spacing:.04em;display:block}
+.lab span{font-family:Georgia,serif;font-size:14px;line-height:1.2}
+.labtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.labtop h1{font-family:Georgia,serif;font-size:28px;margin:0}
+.labtop button{min-height:40px;border:1px solid #1a1614;border-radius:8px;background:#1a1614;color:#fff;padding:0 14px}
+@media print{
+  body.labels{padding:0;background:#fff}
+  .labtop button,.labtop p{display:none}
+  .lab{border-color:#999}
+}
 #moved{background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
 #legend,#lookbtn{display:none!important}
 #wall{position:relative}
@@ -340,7 +365,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <section class="view on" id="v-tower" aria-label="Find">
 <header>
   <div class="brand"><small>Toca Madera</small><h1>Wine Tower</h1></div>
-  <span class="livestat"><i aria-hidden="true"></i><span id="sync">Loading…</span></span>
+  <span class="livestat"><i aria-hidden="true"></i><span id="sync">Loading…</span><span id="qwait" hidden></span></span>
 </header>
 <div id="pills"></div>
 <section id="pulls" hidden aria-live="polite" aria-label="Wines to pull"></section>
@@ -380,6 +405,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 
 <div id="sheet" hidden><div id="scrim"></div><section id="panel" role="dialog" aria-modal="true" aria-label="Wine slot"><div class="grabzone" id="grab"><span class="grab"></span></div><div id="detail"></div></section></div>
+<div id="labels"></div>
 <div id="toast" role="status" hidden></div>
 <nav id="nav" aria-label="Main"><div class="in">
   <button data-v="tower" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>Find</button>
@@ -392,6 +418,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <script src="config.js"></script>
 <script src="regions.js"></script>
 <script src="facts.js"></script>
+<script src="count-math.js"></script>
+<script src="qr.js"></script>
 <script>
 "use strict";
 /* ---------- rack map from the printed slot sheet (9/16), bottom row first ---------- */
@@ -543,8 +571,8 @@ function nrm(t){ return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/
 function reindex(){ WIDX={}; HAY={}; indexTaps();
   for(const s of slotList()){ const d=S.slots[s.id]; if(!d) continue; if(d.w)(WIDX[d.w]=WIDX[d.w]||[]).push(s.id); const wi=window.WINEINFO&&window.WINEINFO[s.id]&&nrm(window.WINEINFO[s.id].n).replace(/[^a-z0-9]/g,"")===nrm(d.n).replace(/[^a-z0-9]/g,"")?window.WINEINFO[s.id]:null;
     HAY[s.id]=nrm(s.id+" "+d.n+" "+(d.w||"")+" "+(d.vt||"")+(wi?" "+wi.r+" "+wi.c+" "+wi.g:"")); }
-  const toks=nrm(query).split(/\s+/).filter(Boolean);
-  HIT=toks.length?new Set(Object.keys(HAY).filter(id=>toks.every(t=>HAY[id].includes(t)))):null; }
+  const ids=CountMath.matchIds(HAY,query);
+  HIT=ids?new Set(ids):null; }
 function sibs(id){ const w=slot(id).w; return (w&&WIDX[w])||[id]; }
 function prune(){ const ids=new Set(slotList().map(s=>s.id)); for(const k of Object.keys(S.slots)) if(!ids.has(k)) delete S.slots[k]; }
 function status(id){ const s=slot(id); if(!s.n) return "empty"; const c=onHand(id); if(c==null) return "unk"; if(c<=0) return "out"; const need=sibs(id).reduce((a,k)=>a+slot(k).p,0); if(c<need) return "low"; return "ok"; }
@@ -552,39 +580,27 @@ function status(id){ const s=slot(id); if(!s.n) return "empty"; const c=onHand(i
    Building count = last Bevager/editor count minus taps since then. Slot count = last count set on the slot minus taps since then. */
 let TAPS={};
 let TAPE={};
-function indexTaps(){ TAPS={}; TAPE={}; for(const e of S.log){ if(!e||!e.id) continue;
-    if(e.src==="tap"){ (TAPS[e.id]=TAPS[e.id]||[]).push({t:e.t,a:1,whole:true}); (TAPE[e.id]=TAPE[e.id]||[]).push(e); }
-    else if(e.src==="toast"&&e.d<0) (TAPS[e.id]=TAPS[e.id]||[]).push({t:e.t,a:-e.d,whole:!e.oz}); } }
-// Taps and Toast sales since t. wholeOnly leaves out glasses: a pour comes off the building count, not the bottles in the slot.
-function tapsSince(id,t,wholeOnly){ const a=TAPS[id]; if(!a) return 0; let n=0; for(const x of a) if(x.t>t&&(!wholeOnly||x.whole)) n+=x.a; return Math.round(n*1000)/1000; }
+let TAPX=null;
+function indexTaps(){ TAPX=CountMath.indexLog(S.log); TAPS={}; TAPE={};
+  for(const e of S.log){ if(e&&e.src==="tap"&&e.id) (TAPE[e.id]=TAPE[e.id]||[]).push(e); } }
+// wholeOnly leaves out glasses: a pour comes off the building count, not the bottles in the slot.
+function tapsSince(id,t,wholeOnly){ return TAPX?CountMath.tapsSince(TAPX.bySlot[id],t,!!wholeOnly):0; }
 function countT(id){ const s=slot(id); return s.ct||S.syncT||0; }
-function onHand(id){ const s=slot(id); if(s.c==null) return null; if(!LIVE) return s.c; const t=countT(id), used=sibs(id).reduce((a,k)=>a+tapsSince(k,t),0); return Math.max(0,Math.round((s.c-used)*100)/100); }
-function takenSince(id){ const t=countT(id); return Math.round(sibs(id).reduce((a,k)=>a+tapsSince(k,t),0)*100)/100; }
-const shelf={box:{v:null},opt:{}};
-function shelfRec(id){ if(id in shelf.opt) return shelf.opt[id]; const v=shelf.box.v; return v&&v[id]&&typeof v[id]==="object"?v[id]:null; }
-function here(id){ if(!LIVE) return null; const r=shelfRec(id); if(!r||r.h==null) return null; return Math.max(0,Math.floor(r.h-tapsSince(id,r.t||0,true)+1e-9)); }
+function wineKey(id){ return CountMath.wineKey(slot(id),id); }
+function usedOf(id){ if(!TAPX) return 0; const s=slot(id); return CountMath.used(TAPX,countT(id),s.w||"",sibs(id)); }
+function onHand(id){ const s=slot(id); if(s.c==null) return null; if(!LIVE) return s.c; return CountMath.onHand(s.c,usedOf(id)); }
+function takenSince(id){ return Math.round(usedOf(id)*100)/100; }
+const shelf={box:{v:null},opt:{},q:{}};
+function shelfRec(id){ if(id in shelf.opt) return shelf.opt[id]; if(id in shelf.q) return shelf.q[id]; const v=shelf.box.v; return v&&v[id]&&typeof v[id]==="object"?v[id]:null; }
+function here(id){ if(!LIVE) return null; const r=shelfRec(id); if(!r||r.h==null) return null; return TAPX?CountMath.here(TAPX,id,r.h,r.t||0):null; }
 function fillOf(id){ const r=shelfRec(id); return r&&r.f?r.f:null; }
 let ORIGW=null; // the wine each slot held on the original slot sheet; a Bevager count for a slot belongs to that wine
 function origW(id){ if(!ORIGW){ ORIGW={}; const o=defaultState(); if(window.SEED) for(const k in SEED.items){ const it=SEED.items[k]; if(o.slots[k]&&it&&it.w) o.slots[k].w=it.w; } for(const k in o.slots) if(o.slots[k].w) ORIGW[k]=o.slots[k].w; } return ORIGW[id]; }
 function bevName(s){ return s&&s.w&&s.w[0]!=="~"?s.w:""; }
 function cnorm(t){ return nrm(t).replace(/[^a-z0-9]/g,""); }
 function applySync(y,countsOnly){
-  if(!y||!y.items||!(y.t>(S.syncT||0))) return false;
-  for(const id in y.items){ const s=S.slots[id], it=y.items[id]; if(!s||!it) continue;
-    if(it.n!=null) s.n=it.n;
-    if("p" in it&&!countsOnly) s.p=it.p;
-    if("w" in it){ if(it.w) s.w=it.w; else delete s.w; } if("vt" in it){ if(it.vt) s.vt=it.vt; else delete s.vt; } }
-  // Counts go to the wine, not the slot, so a wine moved to another slot keeps its house count.
-  const keyOf=(id,it)=>it.k||it.w||origW(id), K={};
-  for(const id in y.items){ const it=y.items[id]; if(!it||!("c" in it)) continue; const k=keyOf(id,it); if(k&&!(k in K)) K[k]=it.c; }
-  const up=new Map(), setC=(s,c,id)=>{ if(countsOnly&&s.ct>y.t) return; if(!up.has(id)) up.set(id,s.c); s.c=(c==null?null:c); s.ct=y.t; };
-  for(const id in S.slots){ const s=S.slots[id], it=y.items[id];
-    if(s.w&&(s.w in K)) setC(s,K[s.w],id);
-    else if(it&&("c" in it)){ const k=keyOf(id,it); if(!k||k===s.w||(!s.w&&cnorm(s.n)===cnorm(defaultName(id)))) setC(s,it.c,id); } }
-  for(const [id,prev] of up) delivered(id,prev);
-  if(y.clearLogBefore) S.log=S.log.filter(e=>e.t>=y.clearLogBefore);
-  S.syncT=y.t; S.sync={src:y.src||"",audit:y.audit||"",t:y.t};
-  return true;
+  // Order status is not cleared here. A delivery is the Received button.
+  return CountMath.applySync(S,y,!!countsOnly,{origW,defaultName,cnorm});
 }
 const LABEL={ok:"Stocked",low:"Below par",out:"Out",unk:"Not counted",empty:"Open slot"};
 function esc(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -615,6 +631,7 @@ function takeSync(y){ lastSync=y; if(!stateReady){ pendingSync=y; return; } if(a
 const STANDALONE=!(window.claude&&window.claude.use);
 function staffCopy(label){ // no shared store here: show the baked-in audit snapshot, look and search only
   S=defaultState(); if(window.SEED) applySync(window.SEED); if(window.COUNTS) applySync(window.COUNTS); readOnly=true; document.body.classList.add("solo"); renderAll(); setSync(label);
+  if(!LIVE&&SLOTGO&&!slotGone){ slotGone=true; goSlot(SLOTGO); }
 }
 async function initStore(){
   if(STANDALONE){ if(LIVE) fbInit(); else staffCopy("Staff copy"); if(location.protocol==="https:"&&"serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); if(LIVE) navigator.serviceWorker.ready.then(r=>{ AL.reg=r; alLoad(); }); } return; }
@@ -799,9 +816,11 @@ function renderPulls(){
   el.innerHTML=`<div class="ph"><b>Wines to pull</b><span class="n">${open.length}</span><button class="btn snd" id="snd" aria-pressed="${pulls.sound}">Sound ${pulls.sound?"on":"off"}</button></div>`+open.map(p=>row(p,false)).join("")+done.map(p=>row(p,true)).join("");
   draw();
 }
+function tableLabel(p){ const t=String(p&&p.table||"").trim(); if(t) return /^table\b/i.test(t)?t:(/^\d+[a-z]?$/i.test(t)?"Table "+t:t); if(p&&p.tab) return p.tab; if(p&&p.check) return "check #"+p.check; return ""; }
+function openPullFor(id){ return pullList().filter(p=>!p.got&&pullSlots(p).indexOf(id)>=0).sort((a,b)=>a.t-b.t)[0]||null; }
 async function markGot(id,on){
   pulls.opt[id]=on?Date.now():null; renderPulls();
-  try{ const r=await fetch(fbUrl("pulls/"+id+"/got"),{method:on?"PUT":"DELETE",headers:{"Content-Type":"application/json"},body:on?JSON.stringify({".sv":"timestamp"}):undefined}); if(!r.ok) throw 0; }
+  try{ const r=await fetch(fbUrl("pulls/"+encodeURIComponent(id)+"/got"),{method:on?"PUT":"DELETE",headers:{"Content-Type":"application/json"},body:on?JSON.stringify({".sv":"timestamp"}):undefined}); if(!r.ok) throw 0; }
   catch(e){ delete pulls.opt[id]; renderPulls(); setSync("Couldn't save that. Check the connection and tap again."); return; }
   setTimeout(()=>{ delete pulls.opt[id]; renderPulls(); },4000);
 }
@@ -870,8 +889,11 @@ document.getElementById("alertbtns").addEventListener("click",async e=>{
 });
 // tapping an alert opens the tower at that slot
 const PULLGO=(()=>{ try{ const q=new URLSearchParams(location.search).get("pull"); if(q) history.replaceState(null,"",location.pathname); return q; }catch(e){ return null; } })();
-let pullGone=false;
+const SLOTGO=(()=>{ try{ const q=new URLSearchParams(location.search).get("slot"); return q?String(q).toUpperCase():null; }catch(e){ return null; } })();
+const LABELS=(()=>{ try{ return new URLSearchParams(location.search).get("labels"); }catch(e){ return null; } })();
+let pullGone=false, slotGone=false;
 function goPull(id){ if(!S.slots[id]) return; if(CARD) closeSheet(); showView("tower"); openSlot(id); }
+function goSlot(id){ id=String(id||"").toUpperCase(); if(!S.slots[id]) return false; if(CARD) closeSheet(); showView("tower"); openSlot(id); return true; }
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",e=>{ const d=e.data; if(d&&d.pull) goPull(String(d.pull)); });
 /* ---------- manager review of taps: taps count right away; managers approve or reject; after 24 hours they approve themselves ---------- */
 const REV={box:{v:null},opt:{},loaded:false,pruned:false};
@@ -884,7 +906,7 @@ function tapFlags(e){
   const r=shelfRec(e.id);
   if(r&&r.h!=null&&(r.t||0)<e.t){ const before=r.h-same.filter(x=>x!==e&&x.t>(r.t||0)&&x.t<e.t).length; if(before<=0) why.push("Slot already showed empty"); }
   const s=slot(e.id);
-  if(s.c!=null){ const ct=countT(e.id); if(ct<e.t){ const used=sibs(e.id).reduce((a,k)=>a+(TAPE[k]||[]).filter(x=>x!==e&&x.t>ct&&x.t<e.t).length,0); if(s.c-used<=0) why.push("Building count was already 0"); } }
+  if(s.c!=null&&!e.loc){ const ct=countT(e.id); if(ct<e.t){ const used=sibs(e.id).reduce((a,k)=>a+(TAPE[k]||[]).filter(x=>x!==e&&!x.loc&&x.t>ct&&x.t<e.t).reduce((n,x)=>n+(Math.round(-(x.d)||0)||1),0),0); if(s.c-used<=0) why.push("Building count was already 0"); } }
   return why;
 }
 function reviewList(){
@@ -897,20 +919,24 @@ function btl(v){ v=Math.round(v*100)/100; return v+(v===1?" bottle":" bottles");
 function revWhat(e){
   if(e.src==="toast") return "Toast: "+(e.oz?(e.q||1)+(e.q>1?" glasses":" glass")+" ("+e.oz+" oz), "+btl(-e.d):(e.q||1)+(e.q>1?" bottles":" bottle")+" sold")+(e.n&&cnorm(e.n)!==cnorm(slot(e.id).n)?" · "+e.n:"")+(e.chk?" · check "+e.chk:"")+(e.tbl?" · "+e.tbl:"");
   if(e.src==="bev") return "Bevager audit"+(e.au?" "+e.au:"")+": "+e.from+" down to "+e.to;
-  return "Took one"; }
+  const n=Math.round(-(e.d)||0)||1; return (n===1?"Took one":"Took "+n)+(e.loc?" · slot only, by the glass":""); }
 function whenTxt(t){ const d=new Date(t), today=new Date().toDateString()===d.toDateString(); return (today?"Today ":d.toLocaleDateString(undefined,{weekday:"short"})+" ")+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }
 function renderReview(){
   const can=LIVE&&fbCan(), tab=document.getElementById("revtab"), el=document.getElementById("v-review");
   tab.hidden=!can; if(!can){ el.innerHTML=""; if(MSEG==="review"){ MSEG="sheet"; showSub(); } return; }
   const list=reviewList(), flagged=list.filter(x=>x.why.length).length;
   tab.textContent=list.length?"Review · "+list.length:"Review";
+  const phones=new Map(); list.forEach(e=>{ if(e.src==="tap"&&e.dv) phones.set(e.dv,(phones.get(e.dv)||0)+1); });
   let h=`<div class="toolbar">${list.length?`<button class="btn" id="apall" style="border-color:var(--ok);color:var(--ok)">Approve all ${list.length}</button>`:""}<span class="note" style="margin:0">Taps, Toast sales and Bevager audit drops count as soon as they happen. Reject one to undo it. Anything left here for 24 hours approves itself.</span></div>`;
+  if(phones.size) h+=`<div class="phonerj">`+[...phones.entries()].map(([dv,n])=>`<button type="button" data-nop="${esc(dv)}">Reject all from ${esc(phoneTag(dv))}${n>1?" ("+n+")":""}</button>`).join("")+`</div>`;
   if(!list.length) h+=`<p class="empty">Nothing to review. Everything from the last 24 hours is approved.</p>`;
   else{ if(flagged) h+=`<p class="note" style="color:var(--out);margin:0 0 6px">${flagged} worth a look. They're at the top.</p>`;
     h+=list.map(e=>`<div class="rv${e.why.length?" flag":""}"><button class="ri" data-slot="${esc(e.id)}"><span><span class="rcode">${esc(e.id)}</span> <b>${esc(e.n||slot(e.id).n||"")}</b></span>${e.why.map(w=>`<span class="why">${esc(w)}</span>`).join("")}<small>${esc(revWhat(e))} · ${esc(whenTxt(e.t))}${e.src==="tap"?" · "+esc(phoneTag(e.dv)):""}${fb.pend[e._k]?" · saving":""}</small></button>
       <button class="ok" data-ok="${esc(e._k)}" aria-label="Approve">OK</button><button class="no" data-no="${esc(e._k)}" aria-label="Reject">Reject</button></div>`).join(""); }
   const now=Date.now(), rc=Object.entries(shelf.box.v||{}).filter(([id,r])=>r&&r.t>now-DAY&&slot(id).n).sort((a,b)=>b[1].t-a[1].t);
   if(rc.length) h+=`<div class="rvh">Counts set in the last 24 hours</div>`+rc.map(([id,r])=>`<div class="rv"><button class="ri" data-slot="${esc(id)}"><span><span class="rcode">${esc(id)}</span> <b>${esc(slot(id).n)}</b></span><small>Set to ${r.h==null?"?":r.h}${r.f?" (full is "+r.f+")":""} · ${esc(whenTxt(r.t))} · ${esc(phoneTag(r.d))}</small></button></div>`).join("");
+  const got=S.log.filter(e=>e&&e.src==="rcv"&&e.t>now-DAY).sort((a,b)=>b.t-a.t);
+  if(got.length) h+=`<div class="rvh">Received in the last 24 hours</div>`+got.map(e=>`<div class="rv"><button class="ri" data-slot="${esc(e.id)}"><span><span class="rcode">${esc(e.id)}</span> <b>${esc(e.n||slot(e.id).n||"")}</b></span><small>Received ${e.d}${e.left?` · ${e.left} still on order`:" · order cleared"}${e.note?" · "+esc(e.note):""} · ${esc(whenTxt(e.t))}</small></button></div>`).join("");
   el.innerHTML=h;
   if(REV.loaded&&!REV.pruned){ REV.pruned=true; const old={}; for(const [k,v] of Object.entries(REV.box.v||{})) if(v<now-3*DAY) old[k]=null; if(Object.keys(old).length) fbReq("PATCH","tower/ok",old,true).catch(()=>{}); }
 }
@@ -921,19 +947,27 @@ async function approve(keys){
   setTimeout(()=>{ keys.forEach(k=>delete REV.opt[k]); soon(); },5000);
   if(keys.length>1) showToast("Approved "+keys.length+" taps.",()=>{ const b={}; keys.forEach(k=>{ b[k]=null; REV.opt[k]=null; }); renderAll(true); fbReq("PATCH","tower/ok",b,true).catch(()=>{}).then(()=>setTimeout(()=>{ keys.forEach(k=>delete REV.opt[k]); soon(); },3000)); });
 }
-async function reject(k){
-  const e=S.log.find(x=>x._k===k); if(!e) return; const ev=Object.assign({},e); delete ev._k;
+async function reject(k,quiet){
+  const e=S.log.find(x=>x._k===k); if(!e) return false; const ev=Object.assign({},e); delete ev._k;
   if(e.src==="bev"){ const g=sibs(e.id); g.forEach(id=>{ const s=S.slots[id]; if(!s) return; s.c=(e.pc==null?null:e.pc); if(e.pct) s.ct=e.pct; else delete s.ct; }); touch(g); }
   tap.gone.add(k); delete fb.pend[k]; if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); renderAll(true);
   try{ await fbReq("DELETE","tower/log/"+k,undefined,true); }
-  catch(x){ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); showToast("Not saved. Check the connection and try again.",null,true); return; }
-  showToast(e.src==="bev"?"Rejected the audit drop for "+e.id+". Back to "+e.from+".":"Rejected "+e.id+" "+(e.n||"")+". It's back in the counts.",e.src==="bev"?null:async()=>{ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); try{ await fbReq("PUT","tower/log/"+k,ev,true); }catch(x){ showToast("Not saved. Check the connection and try again.",null,true); } });
+  catch(x){ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); if(!quiet) showToast("Not saved. Check the connection and try again.",null,true); return false; }
+  if(!quiet) showToast(e.src==="bev"?"Rejected the audit drop for "+e.id+". Back to "+e.from+".":"Rejected "+e.id+" "+(e.n||"")+". It's back in the counts.",e.src==="bev"?null:async()=>{ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); try{ await fbReq("PUT","tower/log/"+k,ev,true); }catch(x){ showToast("Not saved. Check the connection and try again.",null,true); } });
+  return true;
+}
+async function rejectPhone(dv){
+  const keys=reviewList().filter(e=>e.src==="tap"&&e.dv===dv).map(e=>e._k);
+  if(!keys.length) return;
+  let n=0; for(const k of keys){ if(!await reject(k,true)){ showToast(n?"Rejected "+n+". The rest didn't save.":"Not saved. Check the connection and try again.",null,true); return; } n++; }
+  showToast("Rejected "+n+" from "+phoneTag(dv)+".");
 }
 document.getElementById("v-review").addEventListener("click",e=>{
-  const ok=e.target.closest("[data-ok]"), no=e.target.closest("[data-no]"), all=e.target.closest("#apall"), go=e.target.closest("[data-slot]");
+  const ok=e.target.closest("[data-ok]"), no=e.target.closest("[data-no]"), all=e.target.closest("#apall"), phone=e.target.closest("[data-nop]"), go=e.target.closest("[data-slot]");
   if(ok){ approve([ok.dataset.ok]); return; }
   if(no){ reject(no.dataset.no); return; }
   if(all){ approve(reviewList().map(x=>x._k)); return; }
+  if(phone){ rejectPhone(phone.dataset.nop); return; }
   if(go&&S.slots[go.dataset.slot]) openSlot(go.dataset.slot);
 });
 /* ---------- taps from the floor: no login needed ---------- */
@@ -945,45 +979,115 @@ function showToast(msg,undo,err){ const el=document.getElementById("toast"); tap
   el.className=err?"err":""; el.innerHTML=`<span>${esc(msg)}</span>${undo?`<button id="undo">Undo</button>`:""}`; el.hidden=false;
   tap.toastT=setTimeout(()=>{ el.hidden=true; tap.undo=null; },undo?9000:6000); }
 document.getElementById("toast").addEventListener("click",e=>{ if(e.target.closest("#undo")&&tap.undo){ const u=tap.undo; tap.undo=null; document.getElementById("toast").hidden=true; u(); } });
-function tapFail(e){ showToast(e&&(e.status===401||e.status===403)?"Not saved. The database isn't taking taps yet. Tell Ben.":"Not saved. Check the connection and tap again.",null,true); }
-async function tookOne(id){
+function tapFail(e){ showToast(e&&e.hadAuth?"Not saved. Wait a second and tap again. If it keeps failing, tell Ben.":(e&&(e.status===401||e.status===403)?"Not saved. The database isn't taking taps yet. Tell Ben.":"Not saved. Check the connection and tap again."),null,true); }
+const GLASS_NAMES=(()=>{ const s=new Set(), rows=SHEET["300"]&&SHEET["300"].rows||{}; for(const r in rows) if(+r>=302&&+r<=321) (rows[r]||[]).forEach(n=>{ if(n) s.add(cnorm(n)); }); return s; })();
+function isGlassWine(id){ const s=slot(id); if(!s||!s.n) return false; if(/\bBTG\b/i.test(s.n)||GLASS_NAMES.has(cnorm(s.n))) return true;
+  return sibs(id).some(k=>{ const row=+String(k).replace(/\D/g,""); return (row>=302&&row<=321)||/\bBTG\b/i.test(slot(k).n||""); }); }
+const QK=LS+"-q";
+function qLoad(){ try{ const a=JSON.parse(localStorage.getItem(QK)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function qSave(a){ try{ localStorage.setItem(QK,JSON.stringify(a)); }catch(e){} }
+function qShow(){ const n=qLoad().length, el=document.getElementById("qwait"); if(!el) return; el.hidden=!n; el.textContent=n?(n===1?" · 1 waiting to send":" · "+n+" waiting to send"):""; }
+function qAdd(item){ const a=qLoad().filter(x=>x.k!==item.k); a.push(item); qSave(a); qShow(); }
+function qDrop(k){ qSave(qLoad().filter(x=>x.k!==k)); qShow(); }
+function qHydrate(){ for(const item of qLoad()){ if(item.kind==="tap"&&item.ev) fb.pend[item.k]=item.ev; if(item.kind==="shelf"&&item.rec) shelf.q[item.id]=item.rec; } qShow(); }
+function logKey(){ let r=""; while(r.length<6) r+=Math.random().toString(36).slice(2); return Date.now()+"-"+r.slice(0,6); }
+let anon=null, anonTok="", anonExp=0;
+function anonSave(){ try{ if(anon) localStorage.setItem(LS+"-anon",JSON.stringify(anon)); }catch(e){} }
+async function floorAuth(){
+  if(fb.user){ const t=await fbToken(); if(t) return {tok:t,uid:fb.user.uid}; }
+  try{ if(!anon){ const s=JSON.parse(localStorage.getItem(LS+"-anon")||"null"); if(s&&s.rt&&s.uid) anon=s; } }catch(e){}
+  if(anon&&anonTok&&Date.now()<anonExp-60000) return {tok:anonTok,uid:anon.uid};
+  if(anon&&anon.rt){ try{ const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(FBC.apiKey),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(anon.rt)}); const j=await r.json(); if(r.ok&&j.id_token){ anonTok=j.id_token; anonExp=Date.now()+(+j.expires_in||3600)*1000; if(j.refresh_token){ anon.rt=j.refresh_token; anonSave(); } return {tok:anonTok,uid:anon.uid}; } }catch(e){} }
+  try{ const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+encodeURIComponent(FBC.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})}); const j=await r.json(); if(!r.ok||!j.idToken) return null; anon={uid:j.localId,rt:j.refreshToken}; anonTok=j.idToken; anonExp=Date.now()+(+j.expiresIn||3600)*1000; anonSave(); return {tok:anonTok,uid:anon.uid}; }
+  catch(e){ return null; }
+}
+function netFail(e){ return !e||!e.status||e.status>=500; }
+async function fbWrite(path,method,body,tok){ const r=await fetch(fbUrl(path,tok||""),{method,headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}); if(!r.ok) throw {status:r.status}; const txt=await r.text(); try{ return txt?JSON.parse(txt):null; }catch(e){ return null; } }
+async function sendTap(ev,k){
+  const auth=await floorAuth();
+  if(auth){
+    const wire=Object.assign({},ev,{t:{".sv":"timestamp"},uid:auth.uid});
+    try{ await fbWrite("tower","PATCH",{["log/"+k]:wire,["rate/"+auth.uid]:{t:{".sv":"timestamp"},k}},auth.tok); return; }
+    catch(e){ if(!((e&&(e.status===401||e.status===403))&&ev.d===-1)){ e.hadAuth=true; throw e; } }
+  }
+  if(ev.d!==-1){ const err={status:401,hadAuth:!!auth}; throw err; }
+  const wire=Object.assign({},ev,{t:{".sv":"timestamp"}}); delete wire.uid;
+  try{ await fbWrite("tower/log/"+k,"PUT",wire,""); }
+  catch(e){ if(auth) e.hadAuth=true; throw e; }
+}
+let qBusy=false;
+async function flushQueue(){
+  if(qBusy) return; qBusy=true;
+  try{
+    for(const item of qLoad()){
+      try{
+        if(item.kind==="tap") await sendTap(item.ev,item.k);
+        else if(item.kind==="shelf") await fbWrite("shelf/"+item.id,"PUT",item.rec,"");
+        qDrop(item.k); if(item.kind==="shelf") delete shelf.q[item.id];
+      }catch(e){
+        if(netFail(e)) break;
+        qDrop(item.k); if(item.kind==="tap") delete fb.pend[item.k]; if(item.kind==="shelf") delete shelf.q[item.id];
+        tapFail(e);
+      }
+    }
+  }finally{ qBusy=false; qShow(); }
+}
+async function tookOne(id,n){
+  n=Math.max(1,Math.min(3,Math.round(+n||1)));
   const s=slot(id); if(!s.n) return;
-  const t=Date.now(), k=t+"-"+Math.random().toString(36).slice(2,8), ev={t,id,n:s.n,d:-1,src:"tap",dv:DEV};
+  if(n===1){ const open=openPullFor(id); if(open){ const lbl=tableLabel(open); markGot(open.id,true); showToast("Got it"+(lbl?" ("+lbl+")":"")+".",()=>markGot(open.id,false)); return; } }
+  const k=logKey(), ev={t:Date.now(),id,n:String(s.n).slice(0,120),d:-n,src:"tap",dv:DEV,w:wineKey(id)};
+  if(isGlassWine(id)) ev.loc=1;
   fb.pend[k]=ev; fbLogBuild(); renderAll(true);
   try{ navigator.vibrate&&navigator.vibrate(12); }catch(x){}
-  const h=here(id); showToast("Took one from "+id+"."+(h!=null?" "+h+" left in the slot.":""),()=>undoTap(k));
-  try{ await fbPublic("PUT","tower/log/"+k,Object.assign({},ev,{t:{".sv":"timestamp"}})); }
-  catch(e){ delete fb.pend[k]; fbLogBuild(); renderAll(true); tapFail(e); }
+  const h=here(id), word=n===1?"one":String(n);
+  showToast("Took "+word+" from "+id+"."+(ev.loc?" Building count unchanged.":"")+(h!=null?" "+h+" left in the slot.":""),()=>undoTap(k));
+  try{ await sendTap(ev,k); }
+  catch(e){ if(netFail(e)){ qAdd({k,kind:"tap",ev}); showToast("Saved on this phone. It will send when the connection is back.",()=>undoTap(k)); return; } delete fb.pend[k]; fbLogBuild(); renderAll(true); tapFail(e); }
 }
 async function undoTap(k){
-  delete fb.pend[k]; tap.gone.add(k); if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); renderAll(true);
-  try{ await fbPublic("DELETE","tower/log/"+k); }catch(e){ tap.gone.delete(k); tapFail(e); }
+  qDrop(k); delete fb.pend[k]; tap.gone.add(k); if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); renderAll(true);
+  const auth=await floorAuth();
+  try{ await fbWrite("tower/log/"+k,"DELETE",undefined,auth&&auth.tok); }
+  catch(e){ if(netFail(e)) return; tap.gone.delete(k); tapFail(e); }
 }
-async function putShelf(id,rec,quiet,prev){
-  shelf.opt[id]=rec||null; renderAll(true);
-  try{ if(rec) await fbPublic("PUT","shelf/"+id,Object.assign({},rec,rec.now?{t:{".sv":"timestamp"},now:undefined}:{})); else await fbPublic("DELETE","shelf/"+id); }
-  catch(e){ delete shelf.opt[id]; renderAll(true); tapFail(e); return false; }
-  setTimeout(()=>{ if(shelf.opt[id]===(rec||null)){ delete shelf.opt[id]; soon(); } },5000);
+function shelfPayload(rec){ const o={}; for(const k of ["h","f","t","d","pt","ph"]) if(rec[k]!=null) o[k]=rec[k]; if(rec.now) o.t={".sv":"timestamp"}; return o; }
+async function putShelf(id,rec){
+  const shown=rec?Object.assign({},rec):null; shelf.opt[id]=shown; renderAll(true);
+  try{ if(rec) await fbWrite("shelf/"+id,"PUT",shelfPayload(rec),""); else await fbWrite("shelf/"+id,"DELETE"); }
+  catch(e){
+    if(rec&&netFail(e)){ const payload=shelfPayload(rec); qAdd({k:"shelf:"+id,kind:"shelf",id,rec:payload}); shelf.q[id]=Object.assign({local:true},payload); delete shelf.opt[id]; renderAll(true); showToast("Saved on this phone. It will send when the connection is back."); return true; }
+    delete shelf.opt[id]; renderAll(true); tapFail(e); return false;
+  }
+  qDrop("shelf:"+id); delete shelf.q[id];
+  setTimeout(()=>{ if(shelf.opt[id]===shown){ delete shelf.opt[id]; soon(); } },5000);
   return true;
 }
 function setHere(id,n,quiet){
   n=Math.max(0,Math.min(99,Math.round(+n))); if(isNaN(n)||!slot(id).n) return;
-  const prev=shelfRec(id), f=Math.max(prev&&prev.f||0,n), rec={h:n,t:Date.now(),d:DEV,now:true}; if(f) rec.f=f;
-  putShelf(id,rec).then(ok=>{ if(ok&&!quiet) showToast(id+" now has "+n+(n===1?" bottle.":" bottles."),()=>putShelf(id,prev?Object.assign({},prev,{now:undefined}):null)); });
+  const prev=shelfRec(id), serverPrev=prev&&!prev.local?prev:null, f=Math.max(prev&&prev.f||0,n);
+  const rec={h:n,t:Date.now(),d:DEV,now:true,local:true}; if(f) rec.f=f;
+  if(serverPrev&&serverPrev.t){ rec.pt=serverPrev.t; if(serverPrev.h!=null) rec.ph=serverPrev.h; }
+  putShelf(id,rec).then(ok=>{ if(ok&&!quiet) showToast(id+" now has "+n+(n===1?" bottle.":" bottles."),()=>putShelf(id,prev?Object.assign({},prev,{now:false,local:false}):null)); });
 }
 function setFill(id,f){
-  f=Math.max(1,Math.min(99,Math.round(+f))); const prev=shelfRec(id), rec=Object.assign({},prev||{},{f,d:DEV,now:undefined}); if(!prev||!prev.t){ rec.t=Date.now(); rec.now=true; }
-  putShelf(id,rec,true);
+  f=Math.max(1,Math.min(99,Math.round(+f))); const prev=shelfRec(id), rec=Object.assign({},prev||{},{f,d:DEV}); delete rec.local; delete rec.now;
+  if(!prev||!prev.t){ rec.t=Date.now(); rec.now=true; }
+  putShelf(id,rec);
 }
 function fbInit(){
+  qHydrate();
   staffCopy("Connecting…"); document.body.classList.remove("solo"); document.body.classList.add("live");
-  fbStream("tower/state","",fb.state,()=>{ fb.got=true; fbAdopt(); if(PULLGO&&!pullGone){ pullGone=true; goPull(PULLGO); } });
+  fbStream("tower/state","",fb.state,()=>{ fb.got=true; fbAdopt(); if(PULLGO&&!pullGone){ pullGone=true; goPull(PULLGO); } else if(SLOTGO&&!slotGone){ slotGone=true; goSlot(SLOTGO); } if(LABELS) renderLabels(); });
   fbStream("pulls","orderBy=%22t%22&limitToLast=200",pulls.box,()=>{ if(fb.got) renderPulls(); });
   fbStream("tower/log","orderBy=%22%24key%22&limitToLast=2000",fb.logs,()=>{ for(const k in fb.pend) if(fb.logs.v&&fb.logs.v[k]) delete fb.pend[k]; for(const k of tap.gone) if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); if(fb.got) soon(); });
   fbStream("shelf","",shelf.box,()=>{ if(fb.got) soon(); });
   fbStream("tower/ok","",REV.box,()=>{ REV.loaded=true; if(fb.got) soon(); });
   try{ const s=JSON.parse(localStorage.getItem(LS+"-fb")||"null"); if(s&&s.rt&&s.uid){ fb.user=s; fb.role="pending"; fbRole(); } }catch(e){}
   renderAcct(); renderAlerts();
+  window.addEventListener("online",()=>flushQueue());
+  setInterval(()=>{ if(qLoad().length) flushQueue(); },20000);
+  flushQueue();
 }
 let acctOpen=false, acctMsg="";
 function renderAcct(){
@@ -1023,14 +1127,24 @@ document.getElementById("acct").onclick=()=>{ acctOpen=!acctOpen; acctMsg=""; if
 
 /* ---------- actions ---------- */
 function logEvent(id,d){ if(LIVE){ fbLog(id,d); return; } S.log.push({t:Date.now(),id,n:slot(id).n,d}); if(S.log.length>1500) S.log=S.log.slice(-1500); }
-function setAll(id,v){ const now=Date.now(), prev=slot(id).c; sibs(id).forEach(k=>{ if(S.slots[k]){ S.slots[k].c=v; S.slots[k].ct=now; } }); delivered(id,prev); }
+function setAll(id,v){ const now=Date.now(); sibs(id).forEach(k=>{ if(S.slots[k]){ S.slots[k].c=v; S.slots[k].ct=now; } }); }
 /* Order status per wine (kept on each of its slots): plan = to order (on the budget sheet), hold = waiting (backorder),
-   ord = on order, drop = not reordering. A delivery (the count going up to par or more) clears plan and ord. */
+   ord = on order, drop = not reordering. Nothing clears this on its own. Received does, and only for On order. */
 const ORD={plan:"To order",hold:"Waiting",ord:"On order",drop:"Not reordering"};
 function orderOf(id){ for(const k of sibs(id)){ const o=S.slots[k]&&S.slots[k].o; if(o&&ORD[o.s]) return o; } return null; }
 function setOrder(id,o){ const g=sibs(id); g.forEach(k=>{ const s=S.slots[k]; if(!s) return; if(o&&ORD[o.s]) s.o=Object.assign({},o); else delete s.o; }); touch(g); renderAll(true); }
-function delivered(id,prev){ const s=S.slots[id], o=orderOf(id); if(!s||!o||(o.s!=="ord"&&o.s!=="plan")||s.c==null) return;
-  const need=sibs(id).reduce((a,k)=>a+slot(k).p,0); if((prev==null||s.c>prev)&&s.c>=need&&s.c>0) sibs(id).forEach(k=>{ if(S.slots[k]) delete S.slots[k].o; }); }
+let RECV=false;
+function receiveBottles(id,n){
+  if(!fbCan()) return;
+  const o=orderOf(id); if(!o||o.s!=="ord") return;
+  const upd=CountMath.receiveUpdate(o,n); if(!upd.accepted) return;
+  const add=Math.round(+n), cur=onHand(id), next=Math.round(((cur==null?0:cur)+add)*100)/100, now=Date.now(), g=sibs(id);
+  g.forEach(k=>{ const sl=S.slots[k]; if(!sl) return; sl.c=next; sl.ct=now; if(upd.order) sl.o=Object.assign({},upd.order); else delete sl.o; });
+  touch(g);
+  const ev={t:now,id,n:slot(id).n,d:add,src:"rcv",left:upd.left}; if(o.n) ev.note=String(o.n).slice(0,80);
+  const key=now+"-r"+Math.random().toString(36).slice(2,7); fb.pend[key]=ev; fb.logQ.push([key,ev]); fbLogBuild();
+  RECV=false; showToast(upd.clear?"Received "+add+". Order cleared.":"Received "+add+". "+upd.left+" still on order."); renderAll(true);
+}
 function ordText(o){ if(!o) return ""; const q=+o.q||0; return ORD[o.s]+(o.s==="ord"&&q?" · "+q+" coming":o.s==="plan"&&q?" · "+q+" planned":"")+(o.n?" · "+o.n:""); }
 function pull(id){ const s=slot(id); if(s.c>0) logEvent(id,-1); setAll(id,(s.c==null||s.c<=0)?0:Math.max(0,Math.round((s.c-1)*100)/100)); touch(sibs(id)); renderAll(); }
 function add(id){ const s=slot(id); logEvent(id,1); setAll(id,(s.c==null?0:s.c)+1); touch(sibs(id)); renderAll(); }
@@ -1150,7 +1264,8 @@ function renderWall(){
     if(!door&&L.y[i]+L.h[i]/2<doorU()){ door=true; if(i<top) h+=`<div class="doorline"><span>Door top · ladder above</span></div>`; }
     for(const c of sec.cols){ const id=r+c, s=slot(id), fl=tileFlag(id), hit=matches(id);
       const cls=["tile",!s.n?"open":"",fl.k==="red"?"f-red":fl.k==="amb"?"f-amb":"",id===sel?"sel":"",hit?"hit":"",query&&!hit?"dim":"",PEND[id]?"pull":""].filter(Boolean).join(" ");
-      h+=`<button class="${cls}" data-slot="${id}"${(TALL[r]||1)>1?' style="min-height:126px"':""} aria-label="${esc(id+", "+(s.n||"open slot")+(fl.t?", "+fl.t:""))}"><span class="tt"><span class="tc">${id}</span>${fl.t?`<span class="tf">${esc(fl.t)}</span>`:""}</span><span class="tn">${esc(s.n||"open")}</span></button>`; } }
+      const hv=s.n?here(id):null;
+      h+=`<button class="${cls}" data-slot="${id}"${(TALL[r]||1)>1?' style="min-height:126px"':""} aria-label="${esc(id+", "+(s.n||"open slot")+(hv!=null?", "+hv+" in the slot":"")+(fl.t?", "+fl.t:""))}"><span class="tt"><span class="tc">${id}</span>${fl.t?`<span class="tf">${esc(fl.t)}</span>`:(hv!=null?`<span class="tcn">${hv}</span>`:"")}</span><span class="tn">${esc(s.n||"open")}</span></button>`; } }
   el.innerHTML=h+"</div>";
 }
 document.getElementById("wall").addEventListener("click",e=>{ const b=e.target.closest("[data-slot]"); if(b) openSlot(b.dataset.slot,false); });
@@ -1462,10 +1577,10 @@ function shelfHtml(id){
   return `<div class="cnt ${cls}"><div class="cn"><b>${h==null?"?":h}</b><span>${h==null?"in this slot · not counted yet":(f?"of "+f+" in this slot":"in this slot")}</span></div>
     ${h!=null&&f?`<div class="cbar"><i style="width:${Math.min(100,Math.round(h/f*100))}%"></i></div>`:""}
     <p class="bld">${oh==null?"Building count not known yet.":`Whole building <b>${oh}</b>`}${oh!=null&&aud?` · Bevager audit ${esc(aud)}`:""}${oh!=null&&used?` · ${used} out since`:""}</p></div>
-    <div class="acts"><button class="took" id="took">Took one</button>${PICK===id?pick:`<button class="rst" id="rst">${h==null?"Count this slot":"Restocked or recount"}</button>`}</div>`;
+    <div class="acts">${openPullFor(id)?`<button class="took" id="took">Got it${tableLabel(openPullFor(id))?" ("+esc(tableLabel(openPullFor(id)))+")":""}</button>`:`<div class="tookrow"><button class="took" id="took">Took one</button><button type="button" class="tookn" data-took="2" aria-label="Took 2">2</button><button type="button" class="tookn" data-took="3" aria-label="Took 3">3</button></div>`}${PICK===id?pick:`<button class="rst" id="rst">${h==null?"Count this slot":"Restocked or recount"}</button>`}</div>`;
 }
 function renderDetail(keepFocus){
-  const ae=document.activeElement; if(keepFocus&&ae&&ae.tagName==="INPUT"&&(ae.id==="dName"||ae.id==="dCount"||ae.id==="pmore"||ae.id==="dOrdN"||ae.id==="dOrdQ")) return;
+  const ae=document.activeElement; if(keepFocus&&ae&&ae.tagName==="INPUT"&&(ae.id==="dName"||ae.id==="dCount"||ae.id==="pmore"||ae.id==="dOrdN"||ae.id==="dOrdQ"||ae.id==="rcvq")) return;
   if(PICK!==sel){ PICK=null; MORE=false; }
   const s=slot(sel), st=status(sel), wi=typeof info==="function"&&info(sel), f=factFor(sel);
   const meta=[wi&&wi.g, wi&&wi.r&&(wi.r+(wi.c&&wi.r.indexOf(wi.c)<0?", "+wi.c:"")), s.vt].filter(Boolean).join(" · ");
@@ -1478,7 +1593,8 @@ function renderDetail(keepFocus){
 
       <div class="ctl" style="margin-top:10px"><label for="dOrd">Reorder</label><select id="dOrd" class="ordsel">${[["","By par"],["plan","To order (on the budget)"],["hold","Waiting (backorder)"],["ord","On order"],["drop","Don't reorder"]].map(([v,t])=>`<option value="${v}"${(orderOf(sel)||{}).s===v||(!orderOf(sel)&&!v)?" selected":""}>${t}</option>`).join("")}</select></div>
       ${orderOf(sel)?`<div class="rowctl" style="grid-template-columns:1fr 2fr;margin-top:8px"><div class="ctl"><label for="dOrdQ">Bottles</label><div class="step"><input id="dOrdQ" inputmode="numeric" value="${+orderOf(sel).q||""}" placeholder="#"></div></div><div class="ctl"><label for="dOrdN">Note</label><div class="step"><input id="dOrdN" class="txt" type="text" value="${esc(orderOf(sel).n||"")}" placeholder="e.g. 12/01 SGWS #926"></div></div></div>`:""}
-      <p class="note">Typing a building count corrects it. The weekly Bevager audit replaces it. On order and To order clear themselves when a delivery brings the count back to par.</p></div>`
+      ${orderOf(sel)&&orderOf(sel).s==="ord"?`<div class="toolbar" style="margin:0">${RECV?`<label for="rcvq">How many arrived?</label><input id="rcvq" inputmode="numeric" value="${+orderOf(sel).q||""}" style="width:72px;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:8px;text-align:center"><button class="btn" id="rcvok" type="button">Save</button><button class="btn" id="rcvcancel" type="button">Cancel</button>`:`<button class="btn" id="rcv" type="button">Received</button><span class="note" style="margin:0">Clears On order when the whole order is in. A smaller number keeps the rest on order.</span>`}</div>`:""}
+      <p class="note">Typing a building count corrects it. The weekly Bevager audit replaces it. On order stays until you tap Received.</p></div>`
     :`<div class="edit"><div class="wpick"><input id="dName" type="text" value="${esc(s.n)}" placeholder="Wine in this slot" aria-label="Wine in this slot" autocomplete="off" spellcheck="false"><div id="wlist" class="wlist" role="listbox" hidden></div></div>
       <div class="rowctl"><div class="ctl"><label for="dCount">On hand</label><div class="step"><button id="minus" aria-label="Pulled one bottle">−</button><input id="dCount" inputmode="numeric" value="${s.c==null?"":s.c}" placeholder="?"><button id="plus" aria-label="Added one bottle">+</button></div></div>
       <div class="ctl"><label for="dPar">Par</label><div class="step"><button id="pminus" aria-label="Lower par">−</button><input id="dPar" inputmode="numeric" value="${s.p}"><button id="pplus" aria-label="Raise par">+</button></div></div></div>
@@ -1498,6 +1614,7 @@ function renderDetail(keepFocus){
     <p class="note">${esc(whereText(sel))}</p>
     ${editor}
     ${LIVE&&readOnly?`<p class="note">Anyone can tap Took one or Restocked. Managers sign in under Manage to change names and par.</p>`:(!LIVE&&readOnly?`<p class="note">View only. Counts can only be changed by an editor.</p>`:"")}`;
+  if(RECV&&(!orderOf(sel)||orderOf(sel).s!=="ord")) RECV=false;
   const $=id=>document.getElementById(id), on=(id,ev,fn)=>{ const x=$(id); if(x) x[ev]=fn; };
   on("xclose","onclick",closeSheet);
   on("minus","onclick",()=>pull(sel)); on("plus","onclick",()=>add(sel));
@@ -1512,7 +1629,12 @@ function renderDetail(keepFocus){
     nm.onblur=()=>setTimeout(()=>{ if(WPICK) return; const v=$("dName"); if(v&&document.activeElement!==v){ v.value=slot(sel).n; wlistHide(); } },200);
     wl.onpointerdown=e=>{ WPICK=true; e.preventDefault(); }; wl.onpointercancel=()=>{ WPICK=false; };
     wl.onclick=e=>{ const b=e.target.closest("[data-wact]"); if(b) wpick(b); else WPICK=false; }; } }
-  on("took","onclick",()=>tookOne(sel)); on("rst","onclick",()=>{ PICK=sel; MORE=false; renderDetail(); });
+  on("took","onclick",()=>tookOne(sel,1));
+  document.querySelectorAll("#detail [data-took]").forEach(b=>{ b.onclick=()=>tookOne(sel,+b.dataset.took); });
+  on("rst","onclick",()=>{ PICK=sel; MORE=false; renderDetail(); });
+  on("rcv","onclick",()=>{ RECV=true; renderDetail(); const m=$("rcvq"); if(m) m.focus(); });
+  on("rcvcancel","onclick",()=>{ RECV=false; renderDetail(); });
+  on("rcvok","onclick",()=>{ const m=$("rcvq"); if(m&&m.value.trim()!==""&&!isNaN(m.value)) receiveBottles(sel,m.value); });
   on("pclose","onclick",()=>{ PICK=null; renderDetail(); });
   on("pmorebtn","onclick",()=>{ MORE=true; renderDetail(); const m=$("pmore"); if(m) m.focus(); });
   const more=()=>{ const v=$("pmore").value.trim(); if(v!==""&&!isNaN(v)){ PICK=null; setHere(sel,v); } };
@@ -1527,7 +1649,7 @@ function renderSheet(){
   if(COUNTING&&ae&&ae.dataset&&ae.dataset.h&&el0.contains(ae)){ el0.querySelectorAll("input[data-h]").forEach(i=>{ if(i!==ae){ const v=here(i.dataset.h); i.value=v==null?"":v; i.classList.toggle("set",v!=null); } }); return; }
   let h=LIVE?`<div class="toolbar"><button class="btn" id="cmode" aria-pressed="${COUNTING}" style="${COUNTING?"border-color:var(--brass);color:var(--brass)":""}">${COUNTING?"Done counting":"Count slots"}</button><span class="note" style="margin:0">${COUNTING?"Type how many bottles are in each slot. It saves as you go.":"Walk a wall and enter every slot's count in one go."}</span></div>`:"";
   for(const sec of S.sections){
-    h+=`<h2 class="sec2">${sec.id}s wall ${readOnly?"":`<button class="btn" data-add="${sec.id}">Add row on top</button>`}</h2><div class="sheetwrap"><table><thead><tr><th>#</th>${sec.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+    h+=`<h2 class="sec2" id="sec-${sec.id}">${sec.id}s wall <span style="display:flex;gap:8px">${readOnly?"":`<button class="btn" data-add="${sec.id}">Add row on top</button>`}<a class="btn" href="?labels=w${sec.id}">QR labels</a></span></h2><div class="sheetwrap"><table><thead><tr><th>#</th>${sec.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`;
     for(const r of sec.rows.slice().reverse()){
       h+=`<tr><td class="rown">${r}</td>`+sec.cols.map(c=>{ const id=r+c,s=slot(id),st=status(id);
         if(COUNTING){ const v=here(id); return s.n?`<td><label class="cntin"><span>${esc(s.n)}</span><input data-h="${id}" inputmode="numeric" value="${v==null?"":v}" placeholder="?" class="${v!=null?"set":""}" aria-label="Bottles in ${id}"></label></td>`:`<td><span class="note" style="margin:0">open</span></td>`; }
@@ -1567,13 +1689,13 @@ function renderRestock(){
   const allRows=restockRows(true), rows=allRows.filter(r=>r.g==="plan"||r.g==="below"), unk=slotList().filter(s=>status(s.id)==="unk").length, br=bringRows();
   const wineSlots=slotList().filter(s=>slot(s.id).n), uncounted=LIVE?wineSlots.filter(s=>here(s.id)==null).length:0;
   if(!LIVE) RSEG="re"; else if(!RSEG) RSEG="up";
-  let h=`<div class="ph2"><div><h2>Restock</h2><p>${RSEG==="up"?"Wall by wall, bottom to top. One trip.":"What to order, what's coming and what's left off."}</p></div><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div>
+  let h=`<div class="ph2"><div><h2>Restock</h2><p>${RSEG==="up"?"Wall by wall, bottom to top. One trip.":"What to order, what's coming and what's left off."}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="copysheet" type="button">Copy for Sheet</button><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div>
     <p class="note" id="copied" style="margin:4px 4px 0"></p><textarea id="copyOut" readonly aria-label="Restock list text"></textarea>`;
   if(LIVE) h+=`<div class="seg subseg" role="tablist" aria-label="Restock lists"><button role="tab" data-rs="up" aria-selected="${RSEG==="up"}">Bring up · ${br.length}</button><button role="tab" data-rs="re" aria-selected="${RSEG==="re"}">Reorder · ${rows.length}</button></div>`;
   if(RSEG==="up"){
-    if(!br.length) h+=`<p class="empty">${uncounted===wineSlots.length?"No slots have been counted yet. Open a wine and tap Count this slot, or use Count under Manage to do a whole wall.":"Every counted slot is full."}</p>`;
+    if(!br.length) h+=`<p class="empty">${uncounted===wineSlots.length?"No slots have been counted yet. Count a wall and the empty slots show up here.":"Every counted slot is full."}</p>${uncounted?`<div class="toolbar">${S.sections.map(sec=>`<button class="btn" type="button" data-countwall="${esc(sec.id)}">Count the ${esc(sec.id)}s</button>`).join("")}</div>`:""}`;
     else{ let last="";
-      for(const r of br){ if(r.sec!==last){ last=r.sec; h+=`<div class="wallh"><b>${r.sec}s wall</b><span>${SIDE2[FACE_OF[r.sec]]||""}</span></div>`; }
+      for(const r of br){ if(r.sec!==last){ last=r.sec; h+=`<div class="wallh"><b>${r.sec}s wall</b><span>${SIDE2[FACE_OF[r.sec]]||""}</span><button class="btn" type="button" data-countwall="${esc(r.sec)}">Count this wall</button></div>`; }
         const none=r.back!=null&&r.back<=0, short=!none&&r.want!=null&&r.bring!=null&&r.bring<r.want;
         const sub=(r.h===0?"Empty":r.h+(r.f?" of "+r.f:"")+" in the slot")+(none?" · none in back":short?" · only "+r.bring+" in back":"");
         h+=`<button class="lrow" data-slot="${r.id}"><span class="lc">${r.id}</span><span class="lm"><b>${esc(r.n)}</b><small class="${none?"r":r.h===0||short?"a":""}">${esc(sub)}</small></span>${none?`<span class="lq r"><span>Reorder</span></span>`:`<span class="lq"><b>${r.bring==null?"Fill":r.bring}</b><span>Bring</span></span>`}</button>`; } }
@@ -1587,25 +1709,32 @@ function renderRestock(){
     h+=sec("To order",P.length+" on the budget",P,r=>row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.qty}</b><span>Order</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
     h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.need}</b><span>Order</span></span>`));
     h+=sec("Waiting",Hd.length+" held",Hd,r=>row(r,`<span class="lq"><span>Wait</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
-    h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:"")));
+    h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(fbCan()?`<button type="button" class="btn rcv" data-rcv="${esc(r.slots[0])}">Received</button>`:""));
     if(D.length) h+=`<div class="wallh"><b>Not reordering</b><span>${D.length} out, left off</span></div><div class="drops">`+D.map(r=>`<button data-slot="${r.slots[0]}" title="${esc(r.o.n||"")}">${esc(r.n)}</button>`).join("")+`</div>`;
     if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
   }
   const el=document.getElementById("v-restock"); el.innerHTML=h;
+  const sheetTxt=()=>{ const head=["Status","Qty","Bevager name","Slots","Have","Par","Note"];
+    const label={plan:"To order",below:"Below par",ord:"On order",hold:"Waiting",drop:"Not reordering"};
+    const line=r=>[label[r.g]||r.g, r.qty, r.w&&r.w[0]!=="~"?r.w:r.n, r.slots.join(", "), r.have, r.par, r.o&&r.o.n||""].join("\t");
+    return [head.join("\t")].concat(allRows.map(line)).join("\n"); };
+  const copyText=(txt,ok)=>{ const out=document.getElementById("copyOut"), msg=document.getElementById("copied");
+    const fallback=()=>{ out.style.display="block"; out.value=txt; out.select(); msg.textContent="Select the text below and copy it."; };
+    try{ navigator.clipboard.writeText(txt).then(()=>{ msg.textContent=ok; },fallback); }catch(e){ fallback(); } };
+  document.getElementById("copysheet").onclick=()=>copyText(sheetTxt(),"Copied for Google Sheets. Paste into a cell and the columns will split.");
   document.getElementById("copy").onclick=()=>{ const d=new Date().toLocaleDateString();
     const up=br.length?"Bring up to the tower "+d+"\n"+br.map(r=>`${r.id}  ${r.n}: ${r.bring==null?"fill it":r.bring>0?"bring "+r.bring:"none in back"} (has ${r.h}${r.f?" of "+r.f:""})`).join("\n")+"\n\n":"";
     const line=r=>`${r.qty} x ${r.w&&r.w[0]!=="~"?r.w:r.n} (${r.slots.join(", ")}) have ${r.have}, par ${r.par}`, by=k=>allRows.filter(r=>r.g===k);
     const more=[["On order",by("ord"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Waiting",by("hold"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Not reordering",by("drop"),r=>`${r.n} (${r.slots.join(", ")})`+(r.o.n?" · "+r.o.n:"")]]
       .filter(x=>x[1].length).map(x=>"\n\n"+x[0]+"\n"+x[1].map(x[2]).join("\n")).join("");
     const txt=up+(rows.length?"Reorder "+d+"\n"+rows.map(r=>line(r)+(r.o&&r.o.n?" · "+r.o.n:"")).join("\n"):"Reorder: nothing to order.")+more;
-    const out=document.getElementById("copyOut"), msg=document.getElementById("copied");
-    const fallback=()=>{ out.style.display="block"; out.value=txt; out.select(); msg.textContent="Select the text below and copy it."; };
-    try{ navigator.clipboard.writeText(txt).then(()=>{ msg.textContent="Copied."; },fallback); }catch(e){ fallback(); } };
+    copyText(txt,"Copied."); };
 }
-document.getElementById("v-restock").addEventListener("click",e=>{ const s=e.target.closest("[data-rs]"); if(s){ RSEG=s.dataset.rs; renderRestock(); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
+function goCountWall(sec){ COUNTING=true; const wall=S.sections.findIndex(x=>x.id===sec); if(wall>=0) WALL=wall; showView("sheet"); renderSheet(); const el=document.getElementById("sec-"+sec); if(el) el.scrollIntoView({block:"start"}); }
+document.getElementById("v-restock").addEventListener("click",e=>{ const s=e.target.closest("[data-rs]"); if(s){ RSEG=s.dataset.rs; renderRestock(); return; } const cw=e.target.closest("[data-countwall]"); if(cw){ goCountWall(cw.dataset.countwall); return; } const rc=e.target.closest("[data-rcv]"); if(rc){ RECV=true; openSlot(rc.dataset.rcv); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
 function renderUsage(){
   const since=Date.now()-usageDays*864e5, by={};
-  for(const ev of S.log){ if(ev.d>=0||ev.t<since||ev.src==="bev") continue; const nm=(ev.src==="toast"&&slot(ev.id).n)||ev.n||ev.id, k=nm.toLowerCase(); (by[k]=by[k]||{n:nm,q:0,last:0}); by[k].q=Math.round((by[k].q-ev.d)*100)/100; by[k].last=Math.max(by[k].last,ev.t); }
+  for(const ev of S.log){ if(!ev||ev.d>=0||ev.t<since||ev.src==="bev"||ev.loc) continue; const nm=(ev.src==="toast"&&slot(ev.id).n)||ev.n||ev.id, k=nm.toLowerCase(); (by[k]=by[k]||{n:nm,q:0,last:0}); by[k].q=Math.round((by[k].q-ev.d)*100)/100; by[k].last=Math.max(by[k].last,ev.t); }
   const rows=Object.values(by).sort((a,b)=>b.q-a.q), max=rows.length?rows[0].q:1, total=rows.reduce((a,r)=>a+r.q,0);
   let h=`<div class="toolbar"><div class="seg">${[7,30,90].map(d=>`<button data-d="${d}" aria-pressed="${d===usageDays}">${d} days</button>`).join("")}</div><span class="note" style="margin:0">${total} bottles pulled</span></div>`;
   if(!rows.length) h+=`<p class="empty">No bottles pulled in this window. Every Took one tap is logged here.</p>`;
@@ -1620,14 +1749,34 @@ function shortWhere(id){
 }
 function renderResults(){
   const el=document.getElementById("results"); if(!HIT){ el.innerHTML=""; return; }
-  const ids=slotList().map(s=>s.id).filter(id=>HIT.has(id));
+  const ids=slotList().map(s=>s.id).filter(id=>HIT.has(id)).sort((a,b)=>CountMath.hitRank(slot(a).n,query)-CountMath.hitRank(slot(b).n,query)||a.localeCompare(b));
   if(!ids.length){ el.innerHTML=`<p class="note">Nothing in the tower matches “${esc(query)}”.</p>`; return; }
   el.innerHTML=ids.slice(0,8).map(id=>{ const s=slot(id), st=status(id);
     return `<button class="res" data-slot="${id}"><i class="dot d-${st}"></i><span class="rn"><b>${esc(s.n||"open")}</b>${bevName(s)&&nrm(bevName(s))!==nrm(s.n)?`<small>${esc(bevName(s))}${s.vt?" · "+esc(s.vt):""}</small>`:""}<small>${esc(shortWhere(id))}</small></span><span class="rc"><b>${esc(id)}</b><small>${st==="empty"?"":onHand(id)==null?"not counted":onHand(id)<=0?"out":onHand(id)+" on hand"}${here(id)!=null?" · "+here(id)+" in slot":""}</small></span></button>`; }).join("")
     +(ids.length>8?`<p class="note">${ids.length-8} more. Keep typing to narrow it down.</p>`:"");
 }
 document.getElementById("results").onclick=e=>{ const b=e.target.closest("[data-slot]"); if(!b||!S.slots[b.dataset.slot]) return; openSlot(b.dataset.slot); };
-function renderAll(keepFocus){ reindex(); relayout(); if(LIVE&&pulls.box.v) renderPulls(); renderSummary(); renderResults(); renderDetail(keepFocus); renderWall(); renderSheet(); renderRestock(); renderUsage(); renderReview(); draw(); }
+function slotLink(id){ const u=new URL(location.href); u.search=""; u.hash=""; u.searchParams.set("slot",id); return u.href; }
+function labelsWanted(){
+  const spec=String(LABELS||"").trim(), named=slotList().filter(s=>slot(s.id).n);
+  if(/^all$/i.test(spec)) return named;
+  let m=spec.match(/^w(\d{3})$/i)||spec.match(/^(\d{3})s$/i);
+  if(m) return named.filter(s=>s.sec.id===m[1]);
+  if(S.sections.some(x=>x.id===spec)) return named.filter(s=>s.sec.id===spec);
+  m=spec.match(/^r?(\d{3})$/i);
+  if(m) return named.filter(s=>s.row===+m[1]);
+  return [];
+}
+function renderLabels(){
+  const el=document.getElementById("labels"); if(!el) return;
+  if(!LABELS){ document.body.classList.remove("labels"); el.innerHTML=""; return; }
+  document.body.classList.add("labels");
+  const list=labelsWanted();
+  const cards=list.map(s=>{ const id=s.id; return `<div class="lab">${QR.svg(slotLink(id))}<div><b>${esc(id)}</b><span>${esc(slot(id).n)}</span></div></div>`; }).join("");
+  el.innerHTML=`<div class="labtop"><div><h1>QR labels${list.length?" · "+list.length:""}</h1><p>Scan a code to open that slot. Print, then cut. Walls: ?labels=w100. One row: ?labels=118. Everything: ?labels=all.</p></div><button type="button" id="labprint">Print</button></div><div class="labgrid">${cards||"<p>No slots matched. Try ?labels=w100, ?labels=118 or ?labels=all.</p>"}</div>`;
+  const b=document.getElementById("labprint"); if(b) b.onclick=()=>print();
+}
+function renderAll(keepFocus){ reindex(); relayout(); if(LIVE&&pulls.box.v) renderPulls(); renderSummary(); renderResults(); renderDetail(keepFocus); renderWall(); renderSheet(); renderRestock(); renderUsage(); renderReview(); draw(); if(LABELS) renderLabels(); }
 let MSEG="sheet";
 function showSub(){ document.querySelectorAll("#mseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.ms===MSEG)); ["sheet","usage","review"].forEach(k=>document.getElementById("v-"+k).classList.toggle("on",k===MSEG)); }
 function showView(v){ if(v==="sheet"||v==="usage"||v==="review"){ MSEG=v; showSub(); v="manage"; }
@@ -1637,7 +1786,7 @@ document.getElementById("nav").onclick=e=>{ const b=e.target.closest("button[dat
 document.getElementById("mseg").onclick=e=>{ const b=e.target.closest("button[data-ms]"); if(b){ MSEG=b.dataset.ms; showSub(); } };
 let searchT=null;
 document.getElementById("search").addEventListener("input",e=>{ clearTimeout(searchT); const v=e.target.value.trim(); searchT=setTimeout(()=>{
-  query=v; reindex(); const hits=slotList().filter(s=>matches(s.id));
+  query=v; reindex(); const hits=slotList().filter(s=>matches(s.id)).sort((a,b)=>CountMath.hitRank(slot(a.id).n,query)-CountMath.hitRank(slot(b.id).n,query)||a.id.localeCompare(b.id));
   const one=hits.length&&hits.every(h=>{ const a=slot(h.id), b=slot(hits[0].id); return (a.w||a.n)===(b.w||b.n); });
   if(one){ sel=hits[0].id; renderAll(); if(document.getElementById("v-tower").classList.contains("on")) focusSlot(sel,true); } else renderAll();
 },140); });

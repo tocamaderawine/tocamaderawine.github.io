@@ -216,7 +216,7 @@ async function handleOrder(env, order, restaurant) {
   }
   if (Object.keys(unmatched).length) await fb(env, "PATCH", "", unmatched);
   const prev = (await fb(env, "GET", "pulls", undefined, 'orderBy=%22order%22&equalTo=' + encodeURIComponent(JSON.stringify(order.guid)))) || {};
-  const patch = {}, deltas = [], fresh = []; // deltas: [selection, log key, wanted amount, amount logged before, pull id]
+  const patch = {}, deltas = [], fresh = [], wines = new Map(); // deltas: [selection, log key, wanted amount, amount logged before, pull id]
   for (const id in prev) if (!seen[id] && !prev[id].void) { // removed from the check before it was paid
     patch["pulls/" + id + "/void"] = true;
     if (prev[id].dep) { patch["pulls/" + id + "/dep"] = 0; deltas.push([prev[id], prev[id].lk || logKey(prev[id], id), 0, prev[id].dep, id]); }
@@ -243,7 +243,8 @@ async function handleOrder(env, order, restaurant) {
       const cur = await fb(env, "GET", "tower/log/" + lk).catch(() => null);
       if (cur == null) { setDep(patch, id, had, true); continue; }
     }
-    patch["tower/log/" + lk] = want > 0 ? logEntry(s, want) : null;
+    const wine = s.slots && s.slots[0] ? await wineFor(env, s.slots[0], wines) : "";
+    patch["tower/log/" + lk] = want > 0 ? logEntry(s, want, wine) : null;
   }
   if (Object.keys(patch).length) await fb(env, "PATCH", "", patch);
   return { n: Object.keys(seen).length, fresh };
@@ -251,10 +252,26 @@ async function handleOrder(env, order, restaurant) {
 
 // One tower/log entry per Toast selection; its key stays the same as the quantity changes, so it is rewritten, not added again.
 function logKey(s, id) { return (s.t || Date.now()) + "-t" + String(id).replace(/[^A-Za-z0-9]/g, "").slice(0, 10); }
-function logEntry(s, amount) {
+// Same key the site stores on a tap: the slot's Bevager id, or n: plus the normalized name.
+export function slotWineKey(slot) {
+  if (!slot || typeof slot !== "object") return "";
+  if (typeof slot.w === "string" && slot.w.trim()) return slot.w.trim().slice(0, 180);
+  const n = String(slot.n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return n ? ("n:" + n).slice(0, 180) : "";
+}
+export function logEntry(s, amount, wine) {
   const e = { t: s.t || Date.now(), id: s.slots[0], n: s.name, d: -amount, src: "toast", q: s.qty };
   if (s.pour) e.oz = s.pour; if (s.check) e.chk = s.check; if (s.table) e.tbl = s.table;
+  if (wine) e.w = String(wine).slice(0, 180);
   return e;
+}
+async function wineFor(env, id, cache) {
+  if (cache.has(id)) return cache.get(id);
+  let slot = null;
+  try { slot = await fb(env, "GET", "tower/state/slots/" + encodeURIComponent(id)); } catch (e) {}
+  const key = slotWineKey(slot);
+  cache.set(id, key);
+  return key;
 }
 function setDep(patch, id, v, rej) { const p = patch["pulls/" + id]; if (p) { p.dep = v; if (rej) p.rej = true; } else { patch["pulls/" + id + "/dep"] = v; if (rej) patch["pulls/" + id + "/rej"] = true; } }
 

@@ -4,7 +4,7 @@
     ".write": false,
     "owner": {
       ".read": true,
-      ".write": "auth != null && !data.exists()",
+      ".write": "auth != null && !data.exists() && auth.token.firebase.sign_in_provider != 'anonymous'",
       ".validate": "newData.val() === auth.uid"
     },
     "editors": {
@@ -19,24 +19,110 @@
       ".write": "auth != null && root.child('owner').val() === auth.uid",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
         ".validate": "newData.hasChildren(['email', 't']) && newData.child('email').isString() && newData.child('email').val().length <= 100 && newData.child('t').isNumber()"
       }
     },
     "tower": {
-      ".read": true,
+      ".read": false,
       ".write": "auth != null && (root.child('owner').val() === auth.uid || root.child('editors').child(auth.uid).exists())",
+      "state": {
+        ".read": true
+      },
       "log": {
+        ".read": true,
         "$k": {
-          ".write": "(!data.exists() && newData.child('src').val() === 'tap' && newData.child('d').val() === -1 && newData.child('t').val() === now && root.child('tower/state/slots').child(newData.child('id').val()).exists()) || (!newData.exists() && data.child('src').val() === 'tap' && data.child('t').val() > now - 600000)",
-          ".validate": "newData.hasChildren(['t', 'id', 'd']) && newData.child('t').isNumber() && newData.child('d').isNumber() && newData.child('id').isString() && newData.child('id').val().length <= 8 && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 120)) && (!newData.child('dv').exists() || (newData.child('dv').isString() && newData.child('dv').val().length <= 16))"
+          ".write": "(auth != null && !data.exists() && $k.matches(/^1[0-9]{12}-[a-z0-9]{6}$/) && newData.child('src').val() === 'tap' && newData.child('d').isNumber() && newData.child('d').val() >= -3 && newData.child('d').val() <= -1 && newData.child('d').val() % 1 === 0 && newData.child('t').val() === now && newData.child('uid').val() === auth.uid && newData.child('id').isString() && newData.child('id').val().matches(/^[0-9]{3,4}[A-Za-z]$/) && root.child('tower/state/slots').child(newData.child('id').val()).exists() && newData.child('w').isString() && newData.child('w').val().length > 0 && newData.child('w').val().length <= 180 && newData.child('dv').isString() && newData.child('dv').val().matches(/^[a-z0-9]{4,16}$/) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 120 && (!newData.child('loc').exists() || newData.child('loc').val() === 1) && newData.parent().parent().child('rate').child(auth.uid).child('t').val() === now && newData.parent().parent().child('rate').child(auth.uid).child('k').val() === $k) || (auth != null && !newData.exists() && data.child('src').val() === 'tap' && data.child('uid').val() === auth.uid && data.child('t').isNumber() && data.child('t').val() > now - 600000)",
+          ".validate": "newData.hasChildren(['t', 'id', 'd'])",
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "id": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8"
+          },
+          "d": {
+            ".validate": "newData.isNumber()"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "dv": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{1,16}$/)"
+          },
+          "src": {
+            ".validate": "newData.val() === 'tap' || newData.val() === 'toast' || newData.val() === 'bev' || newData.val() === 'rcv'"
+          },
+          "w": {
+            ".validate": "newData.isString() && newData.val().length <= 180"
+          },
+          "q": {
+            ".validate": "newData.isNumber()"
+          },
+          "oz": {
+            ".validate": "newData.isNumber()"
+          },
+          "chk": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "tbl": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "from": {
+            ".validate": "newData.isNumber()"
+          },
+          "to": {
+            ".validate": "newData.isNumber()"
+          },
+          "au": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "pc": {
+            ".validate": "newData.isNumber()"
+          },
+          "pct": {
+            ".validate": "newData.isNumber()"
+          },
+          "loc": {
+            ".validate": "newData.val() === 1"
+          },
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "left": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "ok": {
+        ".read": true
+      },
+      "rate": {
+        ".read": false,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.child('t').val() === now && newData.child('k').isString() && newData.child('k').val().matches(/^1[0-9]{12}-[a-z0-9]{6}$/) && (!data.exists() || now - data.child('t').val() >= 1500)",
+          ".validate": "newData.hasChildren(['t', 'k'])",
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().matches(/^1[0-9]{12}-[a-z0-9]{6}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
     "shelf": {
       ".read": true,
       "$id": {
-        ".write": "root.child('tower/state/slots').child($id).exists()",
+        ".write": "root.child('tower/state/slots').child($id).exists() && ((!newData.exists() && data.child('t').isNumber() && data.child('t').val() > now - 600000) || (newData.exists() && newData.child('t').val() === now && (!newData.child('pt').exists() || (data.exists() && newData.child('pt').val() === data.child('t').val())) && (!newData.child('ph').exists() || (data.exists() && newData.child('ph').val() === data.child('h').val()))) || (newData.exists() && data.exists() && newData.child('t').val() === data.child('t').val() && newData.child('h').val() === data.child('h').val()) || (newData.exists() && data.exists() && data.child('t').val() > now - 600000 && data.child('pt').exists() && newData.child('t').val() === data.child('pt').val() && newData.child('h').val() === data.child('ph').val()))",
         ".validate": "newData.hasChildren(['t'])",
         "h": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
@@ -48,7 +134,13 @@
           ".validate": "newData.isNumber() && newData.val() <= now"
         },
         "d": {
-          ".validate": "newData.isString() && newData.val().length <= 16"
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{1,16}$/)"
+        },
+        "pt": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "ph": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
         },
         "$other": {
           ".validate": false
@@ -63,10 +155,14 @@
       ],
       "$id": {
         "got": {
-          ".write": "data.parent().exists()",
-          ".validate": "newData.val() === now"
+          ".write": "data.parent().exists() && (newData.val() === now || (!newData.exists() && data.isNumber() && data.val() > now - 600000))",
+          ".validate": "newData.isNumber() && newData.val() === now"
         }
       }
+    },
+    "push": {
+      ".read": false,
+      ".write": false
     },
     "toast": {
       ".read": true
