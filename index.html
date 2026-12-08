@@ -721,7 +721,7 @@ function fbDelta(box,msg,patch){
 }
 function fbList(x){ return Array.isArray(x)?x.filter(v=>v!=null):(x&&typeof x==="object"?Object.values(x):[]); }
 function fbNormalize(r){
-  const s={v:1,rev:r.rev||0,sections:[],slots:{},log:[]}; if(r.syncT) s.syncT=r.syncT; if(r.sync) s.sync=r.sync; if(r.layT) s.layT=r.layT;
+  const s={v:1,rev:r.rev||0,sections:[],slots:{},log:[]}; if(r.syncT) s.syncT=r.syncT; if(r.sync) s.sync=r.sync; if(r.layT) s.layT=r.layT; if(r.ordT) s.ordT=r.ordT;
   for(const sec of fbList(r.sections)){ if(!sec||sec.id==null) continue; s.sections.push({id:String(sec.id),cols:fbList(sec.cols).map(String),rows:fbList(sec.rows).map(Number)}); }
   if(!s.sections.length) s.sections=defaultState().sections;
   const src=r.slots||{};
@@ -729,7 +729,7 @@ function fbNormalize(r){
   return s;
 }
 function fbSlotOut(s){ if(!s) return null; const o={n:s.n||"",p:s.p==null?1:s.p}; if(s.c!=null) o.c=s.c; if(s.ct) o.ct=s.ct; if(s.w) o.w=s.w; if(s.vt) o.vt=s.vt; if(s.o&&s.o.s) o.o=s.o; return o; }
-function fbStateOut(){ const o={v:1,rev:S.rev||Date.now(),sections:S.sections,slots:{}}; for(const id in S.slots) o.slots[id]=fbSlotOut(S.slots[id]); if(S.syncT) o.syncT=S.syncT; if(S.sync) o.sync=S.sync; if(S.layT) o.layT=S.layT; return o; }
+function fbStateOut(){ const o={v:1,rev:S.rev||Date.now(),sections:S.sections,slots:{}}; for(const id in S.slots) o.slots[id]=fbSlotOut(S.slots[id]); if(S.syncT) o.syncT=S.syncT; if(S.sync) o.sync=S.sync; if(S.layT) o.layT=S.layT; if(S.ordT) o.ordT=S.ordT; return o; }
 function fbLogBuild(){ const m=Object.assign({},fb.logs.v&&typeof fb.logs.v==="object"?fb.logs.v:{},fb.pend); S.log=Object.entries(m).filter(([k,e])=>e&&e.t).map(([k,e])=>Object.assign({},e,{_k:k})).sort((a,b)=>a.t-b.t); }
 function fbAdopt(){ // rebuild what's on screen from the shared copy, keeping any edit of ours that hasn't been sent yet
   if(!fb.got) return;
@@ -760,7 +760,7 @@ async function fbFlush(){
   if(!fbCan()||(!fb.full&&!fb.dirty.size&&!fb.logQ.length)) return;
   fb.busy=true;
   const full=fb.full, sent=new Map(fb.dirty), logs=fb.logQ.splice(0), body={};
-  if(full) body.state=fbStateOut(); else{ for(const id of sent.keys()) body["state/slots/"+id]=fbSlotOut(S.slots[id]); body["state/rev"]=S.rev||Date.now(); }
+  if(full) body.state=fbStateOut(); else{ for(const id of sent.keys()) body["state/slots/"+id]=fbSlotOut(S.slots[id]); body["state/rev"]=S.rev||Date.now(); if(S.ordT) body["state/ordT"]=S.ordT; }
   for(const [k,ev] of logs) body["log/"+k]=ev;
   try{
     await fbReq("PATCH","tower",body,true);
@@ -929,6 +929,7 @@ function auditDay(){ const a=S.sync&&S.sync.audit, m=/^(\d{1,2})\/(\d{1,2})/.exe
 function bevThrough(){ let to=""; for(const e of depLines()){ const d=String(e.note).split(" ")[2]||""; if(d>to) to=d; } return to; }
 function renderBev(){
   const row=document.getElementById("bevrow"); if(!row) return; const can=LIVE&&fbCan(); row.hidden=!can; if(!can) return;
+  if(!ORDS.tried&&fb.got){ ORDS.tried=true; setTimeout(applyOrders,0); }
   const th=bevThrough(); document.getElementById("bevmsg").textContent=th?"Bevager sales are in through "+bevDay(th)+".":"Bring Bevager's sales and depletions into Review.";
   const b=document.getElementById("bevsync"); b.disabled=BEV.busy; b.textContent=BEV.busy?"Syncing…":"Sync with Bevager";
 }
@@ -951,9 +952,10 @@ async function syncBev(){
       if(ct>from+60000&&!byAudit){ skipped++; continue; } // counted or received again during these days: that count already has them
       const ev={t:now,id,n:slot(id).n,w,d,src:"bev",note,q:sold,left:rcv,from,to};
       const key=now+"-s"+(n++)+Math.random().toString(36).slice(2,6); fb.pend[key]=ev; fb.logQ.push([key,ev]);
+      if(rcv>0){ const o=orderOf(id); if(o&&o.s==="ord"){ const upd=CountMath.receiveUpdate(o,rcv); if(upd.accepted){ sibs(id).forEach(k=>{ const sl=S.slots[k]; if(!sl) return; if(upd.order) sl.o=Object.assign({},upd.order); else delete sl.o; }); touch(sibs(id)); } } }
     }
   }
-  fbLogBuild(); if(n) fbMark(); renderAll(true);
+  fbLogBuild(); if(n) fbMark(); await applyOrders(); renderAll(true);
   const tail=skipped?" "+skipped+(skipped===1?" wine was":" wines were")+" counted again since, so they keep that count.":"";
   if(n){ MSEG="review"; showSub(); showToast("Synced Bevager through "+bevDay(last)+". "+n+(n===1?" wine is":" wines are")+" in Review."+tail); }
   else showToast("Already up to date through "+bevDay(bevThrough()||last)+". Bevager adds each day's sales the next morning."+tail);
@@ -1177,7 +1179,31 @@ function setAll(id,v){ const now=Date.now(); sibs(id).forEach(k=>{ if(S.slots[k]
    ord = on order, drop = not reordering. Nothing clears this on its own. Received does, and only for On order. */
 const ORD={plan:"To order",hold:"Waiting",ord:"On order",drop:"Not reordering"};
 function orderOf(id){ for(const k of sibs(id)){ const o=S.slots[k]&&S.slots[k].o; if(o&&ORD[o.s]) return o; } return null; }
-function setOrder(id,o){ const g=sibs(id); g.forEach(k=>{ const s=S.slots[k]; if(!s) return; if(o&&ORD[o.s]) s.o=Object.assign({},o); else delete s.o; }); touch(g); renderAll(true); }
+function setOrder(id,o){ const g=sibs(id); g.forEach(k=>{ const s=S.slots[k]; if(!s) return; if(o&&ORD[o.s]){ s.o=Object.assign({},o,{t:Date.now()}); delete s.o.by; } else delete s.o; }); touch(g); renderAll(true); }
+// The reorder sheet, read each morning into orders.json, sets statuses. A change made here after that read wins until the next one.
+const ORDGEN=new Set(["cabernet","sauvignon","pinot","noir","chardonnay","blanc","rouge","blend","brut","wine","estate","vineyard","vineyards","reserve","riserva","valley","napa","sonoma","coast","grand","cuvee","domaine","chateau","rose","red","white","port","tawny","year","large","format","magnum"]);
+function ordToks(x){ return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").split(" ").filter(w=>w.length>=4&&!ORDGEN.has(w)&&!/^\d+$/.test(w)); }
+function sameWine(a,b){ const A=ordToks(a), B=ordToks(b); if(!A.length||!B.length) return true; return A.some(x=>B.some(y=>x===y||(x.length>=5&&y.length>=5&&x.slice(0,5)===y.slice(0,5)))); }
+const ORDS={tried:false,busy:false};
+async function applyOrders(){
+  if(!(LIVE&&fbCan())||ORDS.busy) return 0; ORDS.busy=true;
+  try{
+    let r; try{ const res=await fetch("orders.json?v="+Date.now(),{cache:"no-store"}); if(!res.ok) return 0; r=await res.json(); }catch(e){ return 0; }
+    if(!r||!r.items||!(+r.t)||(S.ordT&&+r.t<=S.ordT)) return 0;
+    const seen=new Set(), changed=[];
+    for(const id in r.items){
+      const e=r.items[id], sl=S.slots[id]; if(!sl||!sl.n||!ORD[e.s]||(e.it&&!sameWine(sl.n,e.it))) continue;
+      seen.add(id); const cur=sl.o;
+      if(cur&&cur.by!=="sheet"&&+cur.t>+r.t) continue;
+      const o={s:e.s,by:"sheet",t:+r.t}; if(+e.q) o.q=+e.q; if(e.n) o.n=String(e.n).slice(0,80);
+      if(cur&&cur.by==="sheet"&&cur.s===o.s&&(+cur.q||0)===(+o.q||0)&&(cur.n||"")===(o.n||"")) continue;
+      sl.o=o; changed.push(id);
+    }
+    for(const id in S.slots){ const sl=S.slots[id]; if(sl&&sl.o&&sl.o.by==="sheet"&&!seen.has(id)){ delete sl.o; changed.push(id); } }
+    S.ordT=+r.t; if(changed.length) touch(changed); renderAll(true);
+    return changed.length;
+  } finally { ORDS.busy=false; }
+}
 let RECV=false;
 function receiveBottles(id,n){
   if(!fbCan()) return;

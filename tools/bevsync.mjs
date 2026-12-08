@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/^wine\s*-\s*/, "").replace(/^wine\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
-const SIZE = /\s(750\s?ml|1\s?5\s?l|1500\s?ml|500\s?ml|375\s?ml|3\s?l|1\s?l|magnum|large format)$/;
-function loose(s) { let n = norm(s), p; do { p = n; n = n.replace(/\s(19|20)\d\d$/, "").replace(SIZE, "").trim(); } while (n !== p); return n; }
+const SIZE = /\s750\s?ml$/; // only the standard bottle size is noise; magnums and large formats are other items
+function loose(s) { let n = norm(s), p; do { p = n; n = n.replace(/\s((19|20)\d\d|\d\d)$/, "").replace(SIZE, "").trim(); } while (n !== p); return n; }
 
 const [, , file] = process.argv;
 if (!file) { console.error("usage: node tools/bevsync.mjs period.json"); process.exit(2); }

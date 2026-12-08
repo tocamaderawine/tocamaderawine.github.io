@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "t": 1796766795411,
+ "src": "Wine Reorder Budget sheet",
+ "day": "2026-12-08",
+ "items": {
+  "334C": {
+   "s": "drop",
+   "q": 0,
+   "n": "Trashed",
+   "it": "Chateau Palmer 'Alter Ego' Margaux"
+  },
+  "336B": {
+   "s": "drop",
+   "q": 0,
+   "n": "Trashed",
+   "it": "Dominio de Pingus \"Flor de Pingus\" Ribera del Duero"
+  },
+  "108A": {
+   "s": "drop",
+   "q": 0,
+   "n": "Replaced by DuMol Pinot Noir",
+   "it": "George Wine Co Ceremonial Pinot Noir"
+  },
+  "123A": {
+   "s": "drop",
+   "q": 0,
+   "n": "Replaced by Lynch-Bages",
+   "it": "Chateau Pontet-Canet Pauillac"
+  },
+  "330A": {
+   "s": "drop",
+   "q": 0,
+   "n": "86'd until further notice",
+   "it": "PYCM Au Bout du Monde"
+  },
+  "103C": {
+   "s": "drop",
+   "q": 0,
+   "n": "86'd until further notice",
+   "it": "PYCM Saint Aubin"
+  },
+  "329C": {
+   "s": "drop",
+   "q": 0,
+   "n": "86'd until further notice",
+   "it": "PYCM Bourgogne Chardonnay"
+  },
+  "330B": {
+   "s": "drop",
+   "q": 0,
+   "n": "86'd until further notice",
+   "it": "PYCM Saint Aubin 1er Cru \"Hommage a Marguerite\""
+  },
+  "328B": {
+   "s": "plan",
+   "q": 3,
+   "n": "",
+   "it": "Veuve Clicquot Rose NV"
+  },
+  "115B": {
+   "s": "plan",
+   "q": 3,
+   "n": "86'd in Toast over the weekend",
+   "it": "Bond Vecina"
+  },
+  "102B": {
+   "s": "plan",
+   "q": 6,
+   "n": "",
+   "it": "Remoissenet, Volnay Ladoix 1er Cru"
+  },
+  "126B": {
+   "s": "plan",
+   "q": 3,
+   "n": "Out: 1 on the 11/17 audit, 1 sold since",
+   "it": "La Spinetta Barbaresco Starderi"
+  },
+  "213A": {
+   "s": "plan",
+   "q": 3,
+   "n": "86'd in Toast over the weekend",
+   "it": "Harlan Estate Red"
+  },
+  "324A": {
+   "s": "plan",
+   "q": 3,
+   "n": "86'd in Toast over the weekend",
+   "it": "Armand de Brignac Brut Gold"
+  },
+  "114A": {
+   "s": "plan",
+   "q": 3,
+   "n": "86'd in Toast over the weekend",
+   "it": "Darioush Darius II Cabernet Sauvignon"
+  },
+  "115A": {
+   "s": "plan",
+   "q": 3,
+   "n": "Cost is the Hundred Acre item in Bevager (listed as 'Wraith')",
+   "it": "Hundred Acre Cabernet Sauvignon Dark Ark"
+  },
+  "207B": {
+   "s": "plan",
+   "q": 3,
+   "n": "Already on the 11/24 Maverick order (#921), 3 bottles",
+   "it": "Outpost True Vineyard Cabernet Sauvignon"
+  },
+  "127A": {
+   "s": "plan",
+   "q": 3,
+   "n": "was on Not Ordered only because of the old $2,300 budget",
+   "it": "Tenuta San Guido Sassicaia"
+  },
+  "127B": {
+   "s": "plan",
+   "q": 3,
+   "n": "was on Not Ordered only because of the old $2,300 budget",
+   "it": "Tenuta San Guido Sassicaia"
+  },
+  "222A": {
+   "s": "plan",
+   "q": 3,
+   "n": "on the 11/20 reorder list but left off this sheet",
+   "it": "Leflaive Puligny Montrachet"
+  },
+  "130C": {
+   "s": "plan",
+   "q": 3,
+   "n": "on the 11/20 reorder list but left off this sheet",
+   "it": "Biondi Santi Brunello"
+  },
+  "129B": {
+   "s": "plan",
+   "q": 3,
+   "n": "on the 11/20 reorder list but left off this sheet",
+   "it": "Biondi Santi Rosso"
+  },
+  "300C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 12/01 audit",
+   "it": "Heitz C-91 2018"
+  },
+  "203A": {
+   "s": "plan",
+   "q": 6,
+   "n": "out at the 12/01 audit",
+   "it": "Mariflor Malbec"
+  },
+  "203B": {
+   "s": "plan",
+   "q": 6,
+   "n": "out at the 12/01 audit",
+   "it": "Mariflor Malbec"
+  },
+  "131A": {
+   "s": "plan",
+   "q": 3,
+   "n": "out at the 12/01 audit",
+   "it": "Paolo Scavino Barolo Monvigliero"
+  },
+  "109C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 12/01 audit",
+   "it": "Sokol Blosser Kalita Pinot Noir"
+  },
+  "317A": {
+   "s": "plan",
+   "q": 3,
+   "n": "0.42 bottle left at the 12/01 audit (by the glass, par 3)",
+   "it": "Secret del Priorat"
+  },
+  "317B": {
+   "s": "plan",
+   "q": 3,
+   "n": "0.42 bottle left at the 12/01 audit (by the glass, par 3)",
+   "it": "Secret del Priorat"
+  },
+  "317C": {
+   "s": "plan",
+   "q": 3,
+   "n": "0.42 bottle left at the 12/01 audit (by the glass, par 3)",
+   "it": "Secret del Priorat"
+  },
+  "101A": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Krug Grande Cuvee"
+  },
+  "102C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Gevrey Estournelles St Jacques F. Esmonin"
+  },
+  "108C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Domaine des Tours Vin de Pays de Vaucluse Rouge"
+  },
+  "219A": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Boyer Chardonnay"
+  },
+  "327A": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Pol Roger Sir Winston Churchill"
+  },
+  "332B": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Dom Pousse d'Or Corton Clos du Roi Grand Cru Pinot Noir"
+  },
+  "333B": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Domaine Morey - Coffinet Bourgogne Rouge"
+  },
+  "335C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out at the 11/24 and 12/01 audits",
+   "it": "Poderi Colla Barbaresco Roncaglie"
+  },
+  "221B": {
+   "s": "hold",
+   "q": 1,
+   "n": "On backorder",
+   "it": "La Chablisienne Chablis Grenouilles"
+  },
+  "335B": {
+   "s": "ord",
+   "q": 1,
+   "n": "12/01 MISA #929",
+   "it": "Antinori Solaia"
+  },
+  "214B": {
+   "s": "ord",
+   "q": 2,
+   "n": "12/01 MISA #929, one 3-bottle case",
+   "it": "Cathiard Vineyard Cabernet Sauvignon"
+  },
+  "307A": {
+   "s": "ord",
+   "q": 12,
+   "n": "12/01 RBG #925, 2 cases of 6",
+   "it": "Torres Pazo das Bruxas Albarino"
+  },
+  "307B": {
+   "s": "ord",
+   "q": 12,
+   "n": "12/01 RBG #925, 2 cases of 6",
+   "it": "Torres Pazo das Bruxas Albarino"
+  },
+  "307C": {
+   "s": "ord",
+   "q": 12,
+   "n": "12/01 RBG #925, 2 cases of 6",
+   "it": "Torres Pazo das Bruxas Albarino"
+  },
+  "124B": {
+   "s": "ord",
+   "q": 6,
+   "n": "12/01 RBG #925, half case",
+   "it": "Jada Hell's Kitchen Red Blend"
+  },
+  "120C": {
+   "s": "ord",
+   "q": 6,
+   "n": "12/01 SGWS #926, 1 case of 6",
+   "it": "Sinegal Estate Cabernet Sauvignon"
+  },
+  "104B": {
+   "s": "ord",
+   "q": 6,
+   "n": "12/01 Stem #927",
+   "it": "Domaine Benoit Chevalier Coteaux Bourguignons"
+  }
+ }
+}
