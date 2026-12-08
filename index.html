@@ -60,6 +60,7 @@ h1{margin:0;font-family:var(--serif);font-weight:600;font-size:32px;line-height:
 .livestat i{width:7px;height:7px;border-radius:50%;background:var(--text);flex:none}
 #qwait{color:var(--accent);font-weight:600}
 body.offline .livestat i{background:var(--low)}
+#offbar{position:sticky;top:0;z-index:60;background:var(--low);color:#fff;font-size:13px;line-height:1.35;padding:8px 14px;text-align:center}
 
 /* status pills */
 #pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
@@ -360,6 +361,7 @@ body.labels > *:not(#labels){display:none!important}
 </style>
 </head>
 <body>
+<div id="offbar" role="status" hidden></div>
 <p id="moved" hidden>This is your private Claude copy. Staff use <a href="https://tocamaderawine.github.io">tocamaderawine.github.io</a>, and changes made here don't reach it.</p>
 
 <section class="view on" id="v-tower" aria-label="Find">
@@ -752,7 +754,7 @@ function fbStatus(msg){
   document.body.classList.toggle("offline",!fb.online);
   if(msg){ setSync(msg); return; }
   const who=fb.role==="owner"||fb.role==="editor"?"Live. You can edit.":fb.role==="pending"?"Live. Waiting for approval to edit.":"Live";
-  setSync(fb.online?who:"Connecting…");
+  setSync(fb.online?who:"Connecting…"); offBar();
 }
 function fbMark(ids){ if(ids===null) fb.full=true; else if(ids) ids.forEach(id=>fb.dirty.set(id,++fb.seq)); clearTimeout(fb.timer); fb.timer=setTimeout(fbFlush,350); fbStatus("Saving…"); }
 async function fbFlush(){
@@ -1122,13 +1124,21 @@ function setFill(id,f){
   if(!prev||!prev.t){ rec.t=Date.now(); rec.now=true; }
   putShelf(id,rec);
 }
+const LIVEC="toca-tower-live", OFF={t:0,since:Date.now(),timer:null};
+function cacheLive(){ if(!fb.got||!fb.state.v) return; OFF.t=Date.now(); offBar(); clearTimeout(OFF.timer); OFF.timer=setTimeout(()=>{ try{ localStorage.setItem(LIVEC,JSON.stringify({t:OFF.t,state:fb.state.v,logs:fb.logs.v,shelf:shelf.box.v,ok:REV.box.v})); }catch(e){} },1500); }
+function fromCache(){ try{ const c=JSON.parse(localStorage.getItem(LIVEC)||"null"); if(!c||!c.state||!c.state.slots) return 0; fb.logs.v=c.logs||null; shelf.box.v=c.shelf||null; REV.box.v=c.ok||null; S=fbNormalize(c.state); fbLogBuild(); readOnly=true; return +c.t||0; }catch(e){ return 0; } }
+function offBar(){ const el=document.getElementById("offbar"); if(!el||!LIVE) return; if(fb.got&&fb.online){ el.hidden=true; return; }
+  if(Date.now()-OFF.since<3000){ setTimeout(offBar,3100); return; }
+  const when=t=>new Date(t).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"});
+  el.textContent=OFF.t?"No connection. Showing counts as of "+when(OFF.t)+". They update when the signal comes back.":"No connection. These are the "+((window.COUNTS&&COUNTS.audit)?COUNTS.audit+" ":"")+"audit counts, not today's. They update when the signal comes back.";
+  el.hidden=false; }
 function fbInit(){
   qHydrate();
-  staffCopy("Connecting…"); document.body.classList.remove("solo"); document.body.classList.add("live");
-  fbStream("tower/state","",fb.state,()=>{ fb.got=true; fbAdopt(); if(PULLGO&&!pullGone){ pullGone=true; goPull(PULLGO); } else if(SLOTGO&&!slotGone){ slotGone=true; goSlot(SLOTGO); } if(LABELS) renderLabels(); });
+  OFF.t=fromCache(); if(OFF.t){ document.body.classList.remove("solo"); renderAll(); setSync("Connecting…"); } else staffCopy("Connecting…"); setTimeout(offBar,3100); document.body.classList.remove("solo"); document.body.classList.add("live");
+  fbStream("tower/state","",fb.state,()=>{ fb.got=true; fbAdopt(); cacheLive(); if(PULLGO&&!pullGone){ pullGone=true; goPull(PULLGO); } else if(SLOTGO&&!slotGone){ slotGone=true; goSlot(SLOTGO); } if(LABELS) renderLabels(); });
   fbStream("pulls","orderBy=%22t%22&limitToLast=200",pulls.box,()=>{ if(fb.got) renderPulls(); });
-  fbStream("tower/log","orderBy=%22%24key%22&limitToLast=2000",fb.logs,()=>{ for(const k in fb.pend) if(fb.logs.v&&fb.logs.v[k]) delete fb.pend[k]; for(const k of tap.gone) if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); if(fb.got) soon(); });
-  fbStream("shelf","",shelf.box,()=>{ if(fb.got) soon(); });
+  fbStream("tower/log","orderBy=%22%24key%22&limitToLast=2000",fb.logs,()=>{ for(const k in fb.pend) if(fb.logs.v&&fb.logs.v[k]) delete fb.pend[k]; for(const k of tap.gone) if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); if(fb.got){ soon(); cacheLive(); } });
+  fbStream("shelf","",shelf.box,()=>{ if(fb.got){ soon(); cacheLive(); } });
   fbStream("tower/ok","",REV.box,()=>{ REV.loaded=true; if(fb.got) soon(); });
   try{ const s=JSON.parse(localStorage.getItem(LS+"-fb")||"null"); if(s&&s.rt&&s.uid){ fb.user=s; fb.role="pending"; fbRole(); } }catch(e){}
   renderAcct(); renderAlerts();

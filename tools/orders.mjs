@@ -4,7 +4,8 @@
 //   {"budget": Budget!A11:J, "ordered": Ordered!A9:H, "notOrdered": 'Not Ordered'!A5:H, "reorderList": 'Reorder List'!A4:G}
 // Budget rows             -> To order (plan), or On order once the Ordered box is ticked
 // Ordered rows with a date at the start of Notes ("12/01 SGWS #926") -> On order, minus what Bevager
-//                            shows received since that date (bevsync.json); fully received rows drop off
+//                            shows received since that date (bevsync.json); fully received rows drop off,
+//                            and so do rows whose Notes say "Received" or "Not coming back"
 // Not Ordered rows        -> Waiting (hold), with the Reason
 // Reorder List "Off the list" rows -> Not reordering (drop), with the Note
 // Each entry keeps the sheet's item name so the app can skip a bin that now holds another wine.
@@ -41,10 +42,6 @@ function received(bs, since) {
   return r;
 }
 
-for (const r of sh.reorderList || []) {
-  const where = str(r[5]).toLowerCase();
-  if (where === "off the list") put(bins(r[2]), { s: "drop", q: 0, n: short(r[6]) || "Off the list", it: str(r[1]) });
-}
 for (const r of sh.budget || []) {
   if (!str(r[2]) || !bins(r[3]).length) continue;
   const ticked = str(r[7]).toUpperCase() === "TRUE";
@@ -58,6 +55,7 @@ const ordered = {};
 for (const r of sh.ordered || []) {
   const m = /^(\d{1,2})\/(\d{1,2})/.exec(str(r[7]));
   if (!m || !str(r[2]) || !bins(r[3]).length) continue;      // undated rows are from an older order that has come in
+  if (/\b(received|not coming|cancel)/i.test(str(r[7]))) continue;  // Notes say it's in, or it's not coming
   const bs = bins(r[3]), key = bs.slice().sort().join(","), d = isoOf(m[1], m[2]);
   const g = ordered[key] || (ordered[key] = { bins: bs, q: 0, since: d, last: d, n: "", it: str(r[2]) });
   g.q += num(r[1]); if (d < g.since) g.since = d; if (d >= g.last) { g.last = d; g.n = short(str(r[7])); g.it = str(r[2]); }
@@ -67,6 +65,13 @@ for (const g of Object.values(ordered)) {
   const left = Math.round((g.q - received(g.bins, g.since)) * 100) / 100;
   if (left > 0) put(g.bins, { s: "ord", q: left, n: g.n, it: g.it });
   else delivered.push(g.it);
+}
+// "Off the list" on the Reorder List is a decision, so it wins over every other tab.
+for (const r of sh.reorderList || []) {
+  if (str(r[5]).toLowerCase() !== "off the list" || !bins(r[2]).length) continue;
+  const key = bins(r[2]).sort().join(",");
+  for (const k of Object.keys(out)) if (out[k].bins.some(b => bins(r[2]).includes(b))) delete out[k];
+  out[key] = { bins: bins(r[2]).sort(), s: "drop", q: 0, n: short(r[6]) || "Off the list", it: str(r[1]) };
 }
 const items = {};
 for (const e of Object.values(out)) for (const b of e.bins) items[b] = { s: e.s, q: e.q, n: e.n, it: e.it };

@@ -84,8 +84,26 @@ def main():
     first = {}
     for s, it in out.items():
         first.setdefault(slots[s][0], []).append((s, it["c"]))
-    report["reorder"] = sorted(n + " (" + ", ".join(sorted(x[0] for x in v)) + ")" for n, v in first.items() if all(c == 0 for _, c in v))
-    report["last_bottle"] = sorted(n + " (" + ", ".join(sorted(x[0] for x in v)) + ")" for n, v in first.items() if 0 < max(c for _, c in v) <= 1)
+    # Match the app's order statuses (orders.json, from the reorder sheet): wines already on order,
+    # waiting on a backorder or not being reordered are counted, not listed again.
+    status = {}
+    try:
+        status = {k: v.get("s") for k, v in json.load(open(os.path.join(ROOT, "orders.json"))).get("items", {}).items()}
+    except Exception:
+        pass
+    HANDLED = {"ord": "on_order", "hold": "waiting", "drop": "not_reordering"}
+    def st(v):
+        for sl, _ in v:
+            if status.get(sl) in HANDLED:
+                return status[sl]
+        return next((status.get(sl) for sl, _ in v if status.get(sl)), None)
+    def line(n, v):
+        return n + " (" + ", ".join(sorted(x[0] for x in v)) + ")" + (" - on the budget" if st(v) == "plan" else "")
+    out_now = {n: v for n, v in first.items() if all(c == 0 for _, c in v)}
+    low_now = {n: v for n, v in first.items() if 0 < max(c for _, c in v) <= 1}
+    report["reorder"] = sorted(line(n, v) for n, v in out_now.items() if st(v) not in HANDLED)
+    report["last_bottle"] = sorted(line(n, v) for n, v in low_now.items() if st(v) not in HANDLED)
+    report["already_handled"] = {lab: sorted(n for n, v in list(out_now.items()) + list(low_now.items()) if st(v) == k) for k, lab in HANDLED.items()}
     if len(out) < total / 2:
         report["error"] = "fewer than half the slots matched; counts.js not written"
         print(json.dumps(report, indent=1)); sys.exit(3)
