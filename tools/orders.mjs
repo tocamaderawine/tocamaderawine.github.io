@@ -70,7 +70,11 @@ for (const g of Object.values(ordered)) {
 }
 const items = {};
 for (const e of Object.values(out)) for (const b of e.bins) items[b] = { s: e.s, q: e.q, n: e.n, it: e.it };
-const res = { v: 1, t: Date.now(), src: "Wine Reorder Budget sheet", day: today, items };
-fs.writeFileSync(path.join(root, "orders.json"), JSON.stringify(res, null, 1) + "\n");
+// Keep the old time when nothing changed, so a status set in the app stays until the sheet itself changes.
+const prevPath = path.join(root, "orders.json");
+let prev = null; try { prev = JSON.parse(fs.readFileSync(prevPath, "utf8")); } catch (e) {}
+const same = prev && JSON.stringify(prev.items) === JSON.stringify(items);
+const res = { v: 1, t: same ? prev.t : Date.now(), src: "Wine Reorder Budget sheet", day: same ? prev.day : today, items };
+if (!same) fs.writeFileSync(prevPath, JSON.stringify(res, null, 1) + "\n");
 const count = s => Object.values(out).filter(e => e.s === s).length;
-console.log(JSON.stringify({ to_order: count("plan"), on_order: count("ord"), waiting: count("hold"), not_reordering: count("drop"), delivered }, null, 1));
+console.log(JSON.stringify({ changed: !same, to_order: count("plan"), on_order: count("ord"), waiting: count("hold"), not_reordering: count("drop"), delivered }, null, 1));
