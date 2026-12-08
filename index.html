@@ -596,7 +596,9 @@ function takenSince(id){ return Math.round(usedOf(id)*100)/100; }
 const shelf={box:{v:null},opt:{},q:{}};
 function shelfRec(id){ if(id in shelf.opt) return shelf.opt[id]; if(id in shelf.q) return shelf.q[id]; const v=shelf.box.v; return v&&v[id]&&typeof v[id]==="object"?v[id]:null; }
 function here(id){ if(!LIVE) return null; const r=shelfRec(id); if(!r||r.h==null) return null; return TAPX?CountMath.here(TAPX,id,r.h,r.t||0):null; }
-function fillOf(id){ const r=shelfRec(id); return r&&r.f?r.f:null; }
+const FILLDEF=3; // a typical slot holds 3 bottles; a slot set by hand keeps its own number
+function fillOf(id){ const r=shelfRec(id); return r&&r.f?r.f:FILLDEF; }
+function backOf(id){ const oh=onHand(id); if(oh==null) return null; return Math.floor(oh-sibs(id).reduce((a,k)=>a+(here(k)||0),0)+1e-9); } // bottles in the building that are not in a slot
 let ORIGW=null; // the wine each slot held on the original slot sheet; a Bevager count for a slot belongs to that wine
 function origW(id){ if(!ORIGW){ ORIGW={}; const o=defaultState(); if(window.SEED) for(const k in SEED.items){ const it=SEED.items[k]; if(o.slots[k]&&it&&it.w) o.slots[k].w=it.w; } for(const k in o.slots) if(o.slots[k].w) ORIGW[k]=o.slots[k].w; } return ORIGW[id]; }
 function bevName(s){ return s&&s.w&&s.w[0]!=="~"?s.w:""; }
@@ -1303,7 +1305,7 @@ function fitLines(t,maxW,maxLines){
 const SERIF="'Cormorant Garamond',Georgia,serif", SANS="Inter,system-ui,sans-serif";
 function tileFlag(id){ // colour only when something needs doing: red = empty or out, amber = needs bottles brought up or below par
   const s=slot(id); if(!s.n) return {k:null,t:""}; const h=here(id), f=fillOf(id);
-  if(h!=null){ if(h===0) return {k:"red",t:"Empty"}; if(f&&h<f) return {k:"amb",t:h+" of "+f}; return {k:null,t:""}; }
+  if(h!=null){ if(h===0) return {k:"red",t:"Empty"}; if(f&&h<f&&(backOf(id)||0)>0) return {k:"amb",t:h+" of "+f}; return {k:null,t:""}; }
   const st=status(id); if(st==="out") return {k:"red",t:"Out"}; if(st==="low") return {k:"amb",t:"Low"}; return {k:null,t:""}; }
 function drawLabel(q,id,st){ // a readable tag: slot code, wine name, a flag only when it needs attention
   const s=slot(id), fl=tileFlag(id), bb=bbox(q), w=bb[2]-bb[0], h=bb[3]-bb[1], fs=Math.max(10,Math.min(14,h*.28)), pad=Math.max(5,Math.min(9,w*.06));
@@ -1762,7 +1764,9 @@ function bringRows(){
   const out=[], ord={}; S.sections.forEach((x,i)=>ord[x.id]=i);
   for(const s of slotList()){ const d=slot(s.id); if(!d.n) continue; const h=here(s.id); if(h==null) continue; const f=fillOf(s.id); if(!(h===0||(f&&h<f))) continue;
     const g=sibs(s.id), oh=onHand(s.id), back=oh==null?null:Math.floor(oh-g.reduce((a,k)=>a+(here(k)||0),0)+1e-9), want=f?f-h:null;
-    out.push({id:s.id,sec:s.sec.id,row:s.row,n:d.n,h,f,want,back,bring:back!=null&&back<=0?0:(want==null?back:(back==null?want:Math.min(want,back)))}); }
+    const bring=back!=null&&back<=0?0:(want==null?back:(back==null?want:Math.min(want,back)));
+    if(h>0&&!(bring>0)) continue; // part full with nothing in the back to add: nothing to do
+    out.push({id:s.id,sec:s.sec.id,row:s.row,n:d.n,h,f,want,back,bring}); }
   return out.sort((a,b)=>ord[a.sec]-ord[b.sec]||a.row-b.row||a.id.localeCompare(b.id));
 }
 let RSEG=null;
