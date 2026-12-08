@@ -25,25 +25,56 @@
     return a >= 1 ? a : 1;
   }
 
+  // A Bevager sales sync line: src "bev" with a note that starts "sync ". d is received minus
+  // sold over the business days from..to (ms), q is bottles sold (glasses as part bottles),
+  // left is bottles received. Other "bev" lines are audit drops, which change the count itself.
+  function isDep(e) { return !!e && e.src === "bev" && typeof e.note === "string" && e.note.slice(0, 5) === "sync "; }
+
   // One counted movement. house:false is a by-the-glass bottle grab: it leaves the
   // slot but stays in the building, because the glasses already come off the house count.
   function toRec(e) {
     if (!e || !e.id) return null;
     if (e.src === "tap") return { t: +e.t || 0, a: tapAmount(e), whole: true, house: !e.loc, w: e.w || "" };
     if (e.src === "toast" && e.d < 0) return { t: +e.t || 0, a: -e.d, whole: !e.oz, house: true, w: e.w || "" };
+    if (isDep(e)) return { t: +e.t || 0, a: -(+e.d || 0), whole: false, house: true, w: e.w || "", dep: true };
     return null;
   }
 
+  // Bevager's sales are the record for the days they cover. A tap or Toast line made in those
+  // days, for a wine Bevager shows sold, stops coming off the house count (it still comes off
+  // the slot), so the same bottle never counts twice.
+  function covered(cov, rec, id) {
+    var list = rec.w ? cov.w[rec.w] : cov.slot[id];
+    if (!list) return false;
+    for (var i = 0; i < list.length; i++) if (rec.t >= list[i][0] && rec.t < list[i][1]) return true;
+    return false;
+  }
+
   function indexLog(log) {
-    var bySlot = {}, byWine = {};
-    for (var i = 0; i < (log || []).length; i++) {
-      var e = log[i], rec = toRec(e);
+    var bySlot = {}, byWine = {}, cov = { w: {}, slot: {} }, i, e;
+    for (i = 0; i < (log || []).length; i++) {
+      e = log[i];
+      if (!isDep(e) || !(+e.q > 0) || !(+e.from < +e.to)) continue;
+      var span = [+e.from, +e.to];
+      if (e.w) (cov.w[e.w] = cov.w[e.w] || []).push(span);
+      var ids = [e.id].concat(Array.isArray(e.ids) ? e.ids : []);
+      for (var j = 0; j < ids.length; j++) (cov.slot[ids[j]] = cov.slot[ids[j]] || []).push(span);
+    }
+    for (i = 0; i < (log || []).length; i++) {
+      e = log[i];
+      var rec = toRec(e);
       if (!rec) continue;
+      if (!rec.dep && rec.house && covered(cov, rec, e.id)) { rec.house = false; rec.cov = true; }
       (bySlot[e.id] = bySlot[e.id] || []).push(rec);
       if (rec.w) (byWine[rec.w] = byWine[rec.w] || []).push(rec);
     }
     return { bySlot: bySlot, byWine: byWine };
   }
+
+  // Business day of a time in Arizona (UTC-7, no daylight saving), turning over at 5 AM.
+  function bizDay(t) { return new Date(t - 12 * 3600e3).toISOString().slice(0, 10); }
+  function bizStart(day) { return Date.parse(day + "T12:00:00Z"); }
+  function bizEnd(day) { return bizStart(day) + 864e5; }
 
   function tapsSince(list, t, wholeOnly) {
     if (!list) return 0;
@@ -214,7 +245,7 @@
   }
 
   return {
-    nrm: nrm, cnorm: cnorm, wineKey: wineKey, indexLog: indexLog, tapsSince: tapsSince,
+    nrm: nrm, cnorm: cnorm, wineKey: wineKey, indexLog: indexLog, isDep: isDep, bizDay: bizDay, bizStart: bizStart, bizEnd: bizEnd, tapsSince: tapsSince,
     used: used, onHand: onHand, here: here, applySync: applySync, receiveUpdate: receiveUpdate,
     fuzzyIncludes: fuzzyIncludes, matchIds: matchIds, hitRank: hitRank, editsAtMost1: editsAtMost1
   };

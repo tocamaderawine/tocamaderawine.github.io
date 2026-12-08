@@ -156,3 +156,57 @@ test("a tap stored as w: n:<normalized name> comes off the house count when used
   assert.equal(used, 1);
   assert.equal(CM.onHand(slot.c, used), 3);
 });
+
+// Bevager sales sync: one line per wine for a run of business days.
+const DAY_MS = 864e5;
+function dep(o) { return Object.assign({ src: "bev", note: "sync 2026-12-02 2026-12-07", from: CM.bizStart("2026-12-02"), to: CM.bizEnd("2026-12-07") }, o); }
+
+test("a Bevager sync line takes off what sold and adds what was received", () => {
+  const log = [dep({ t: Date.parse("2026-12-08T21:00:00Z"), id: "212A", w: "Opus One", d: 3 - 1, q: 1, left: 3 })];
+  const r = hand(log, { id: "212A", c: 0, ct: CM.bizStart("2026-12-02"), w: "Opus One" });
+  assert.equal(r.on, 2);
+});
+
+test("taps on days Bevager covers stop counting for that wine, but still leave the slot", () => {
+  const t0 = CM.bizStart("2026-12-02");
+  const log = [
+    { t: t0 + 3 * 3600e3, id: "118B", w: "Caymus", d: -1, src: "tap" },          // 12/02, covered
+    { t: CM.bizStart("2026-12-05") + 3600e3, id: "118B", w: "Caymus", d: -1, src: "tap" }, // 12/05, covered
+    { t: CM.bizStart("2026-12-08") + 3600e3, id: "118B", w: "Caymus", d: -1, src: "tap" }, // 12/08, after the sync
+    dep({ t: Date.parse("2026-12-08T21:00:00Z"), id: "118B", w: "Caymus", d: -3, q: 3, left: 0 })
+  ];
+  const r = hand(log, { id: "118B", c: 10, ct: t0, w: "Caymus", h: 6, t: t0 });
+  assert.equal(r.on, 10 - 3 - 1);   // Bevager's 3, plus today's tap
+  assert.equal(r.here, 6 - 3);      // every tap still left the slot
+});
+
+test("a sync line with nothing sold does not cancel taps", () => {
+  const t0 = CM.bizStart("2026-12-02");
+  const log = [
+    { t: t0 + 3600e3, id: "331A", w: "Browne", d: -1, src: "tap" },
+    dep({ t: Date.parse("2026-12-08T21:00:00Z"), id: "331A", w: "Browne", d: 6, q: 0, left: 6 })
+  ];
+  const r = hand(log, { id: "331A", c: 0, ct: t0, w: "Browne" });
+  assert.equal(r.on, 5);
+});
+
+test("glasses sold come off as part bottles; a tap with no wine key is covered by slot", () => {
+  const t0 = CM.bizStart("2026-12-02");
+  const log = [
+    { t: t0 + 3600e3, id: "300B", d: -1, src: "tap" },
+    dep({ t: Date.parse("2026-12-08T21:00:00Z"), id: "300B", ids: ["300B", "202A"], w: "Sea Smoke Ten Pinot Noir", d: -0.394, q: 0.394, left: 0 })
+  ];
+  const r = hand(log, { id: "300B", c: 3.05, ct: t0, w: "Sea Smoke Ten Pinot Noir" }, ["300B", "202A"]);
+  assert.equal(r.on, 2.66);
+});
+
+test("an audit after the sync wipes the sync out of the count", () => {
+  const log = [dep({ t: Date.parse("2026-12-08T21:00:00Z"), id: "212A", w: "Opus One", d: -2, q: 2, left: 0 })];
+  const r = hand(log, { id: "212A", c: 5, ct: Date.parse("2026-12-09T12:00:00Z"), w: "Opus One" });
+  assert.equal(r.on, 5);
+});
+
+test("business days turn over at 5 AM Arizona", () => {
+  assert.equal(CM.bizDay(Date.parse("2026-12-08T11:59:00Z")), "2026-12-07");
+  assert.equal(CM.bizDay(Date.parse("2026-12-08T12:00:00Z")), "2026-12-08");
+});

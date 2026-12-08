@@ -396,6 +396,7 @@ body.labels > *:not(#labels){display:none!important}
   <div class="ph2"><div><h2>Manage</h2><p>Counts, usage and tap review.</p></div></div>
   <div class="acct" id="acctrow" hidden><span id="whoami">Managers sign in to edit and review.</span><button id="acct" class="btn">Sign in</button></div>
   <div id="acctp" hidden></div>
+  <div class="acct" id="bevrow" hidden><span id="bevmsg">Bring Bevager's sales into Review.</span><div class="abtns"><button class="btn" id="bevsync" type="button" style="border-color:var(--brass);color:var(--brass)">Sync with Bevager</button></div></div>
   <div class="acct" id="alertrow" hidden><span id="alertmsg"></span><div class="abtns" id="alertbtns"></div></div>
   <div class="seg subseg" id="mseg" role="tablist" aria-label="Manage"><button role="tab" data-ms="sheet" aria-selected="true">Count</button><button role="tab" data-ms="usage" aria-selected="false">Usage</button><button role="tab" data-ms="review" id="revtab" aria-selected="false" hidden>Review</button></div>
   <div class="sub on" id="v-sheet"></div>
@@ -916,8 +917,51 @@ function reviewList(){
   return out.sort((a,b)=>(b.why.length?1:0)-(a.why.length?1:0)||b.t-a.t);
 }
 function btl(v){ v=Math.round(v*100)/100; return v+(v===1?" bottle":" bottles"); }
+/* ---------- Bevager sync: a manager taps Sync and Bevager's sales by business day (glasses as part bottles,
+   plus anything received) land in Review, one line per wine. bevsync.json is refreshed every morning from
+   Bevager's emailed Inventory Restock report. Days Bevager covers replace staff taps for that wine (count-math.js). ---------- */
+const BEV={busy:false};
+function bevDay(d){ if(!d) return ""; return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}); }
+function depLines(){ return S.log.filter(e=>CountMath.isDep(e)); }
+// The business day of the last audit, from its M/D and the year it was applied.
+function auditDay(){ const a=S.sync&&S.sync.audit, m=/^(\d{1,2})\/(\d{1,2})/.exec(String(a||"")); if(!m||!S.sync.t) return "";
+  let y=new Date(S.sync.t).getUTCFullYear(); const d=y+"-"+String(m[1]).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0"); return d>new Date(S.sync.t).toISOString().slice(0,10)?(y-1)+d.slice(4):d; }
+function bevThrough(){ let to=""; for(const e of depLines()){ const d=String(e.note).split(" ")[2]||""; if(d>to) to=d; } return to; }
+function renderBev(){
+  const row=document.getElementById("bevrow"); if(!row) return; const can=LIVE&&fbCan(); row.hidden=!can; if(!can) return;
+  const th=bevThrough(); document.getElementById("bevmsg").textContent=th?"Bevager sales are in through "+bevDay(th)+".":"Bring Bevager's sales and depletions into Review.";
+  const b=document.getElementById("bevsync"); b.disabled=BEV.busy; b.textContent=BEV.busy?"Syncing…":"Sync with Bevager";
+}
+async function syncBev(){
+  if(!LIVE||!fbCan()||BEV.busy) return; BEV.busy=true; renderBev();
+  let data=null; try{ const r=await fetch("bevsync.json?v="+Date.now(),{cache:"no-store"}); if(r.ok) data=await r.json(); }catch(x){}
+  BEV.busy=false;
+  if(!data||!Array.isArray(data.entries)){ renderBev(); showToast("Couldn't get the Bevager numbers. Check the connection and try again.",null,true); return; }
+  const have=new Set(depLines().map(e=>e.note+"|"+(e.w||e.id))), now=Date.now(); let n=0, last="", skipped=0;
+  const audDay=auditDay();
+  for(const en of data.entries){
+    if(!en||!en.items||!en.from||!en.to) continue; if(en.to>last) last=en.to;
+    const from=CountMath.bizStart(en.from), to=CountMath.bizEnd(en.to), note="sync "+en.from+" "+en.to, seen=new Set();
+    for(const [sid,it] of Object.entries(en.items)){
+      const ids=(Array.isArray(it.ids)&&it.ids.length?it.ids:[sid]).filter(k=>S.slots[k]&&S.slots[k].n); if(!ids.length) continue;
+      const id=ids[0], w=wineKey(id); if(seen.has(w)) continue; seen.add(w);
+      if(have.has(note+"|"+w)) continue;
+      const sold=Math.max(0,+it.s||0), rcv=Math.max(0,+it.r||0), d=Math.round((rcv-sold)*1000)/1000; if(!sold&&!rcv) continue;
+      const ct=countT(id), byAudit=ct===S.syncT&&audDay&&audDay<en.from; // the audit's count, taken before these days
+      if(ct>from+60000&&!byAudit){ skipped++; continue; } // counted or received again during these days: that count already has them
+      const ev={t:now,id,n:slot(id).n,w,d,src:"bev",note,q:sold,left:rcv,from,to};
+      const key=now+"-s"+(n++)+Math.random().toString(36).slice(2,6); fb.pend[key]=ev; fb.logQ.push([key,ev]);
+    }
+  }
+  fbLogBuild(); if(n) fbMark(); renderAll(true);
+  const tail=skipped?" "+skipped+(skipped===1?" wine was":" wines were")+" counted again since, so they keep that count.":"";
+  if(n){ MSEG="review"; showSub(); showToast("Synced Bevager through "+bevDay(last)+". "+n+(n===1?" wine is":" wines are")+" in Review."+tail); }
+  else showToast("Already up to date through "+bevDay(bevThrough()||last)+". Bevager adds each day's sales the next morning."+tail);
+}
+document.getElementById("bevsync").onclick=syncBev;
 function revWhat(e){
   if(e.src==="toast") return "Toast: "+(e.oz?(e.q||1)+(e.q>1?" glasses":" glass")+" ("+e.oz+" oz), "+btl(-e.d):(e.q||1)+(e.q>1?" bottles":" bottle")+" sold")+(e.n&&cnorm(e.n)!==cnorm(slot(e.id).n)?" · "+e.n:"")+(e.chk?" · check "+e.chk:"")+(e.tbl?" · "+e.tbl:"");
+  if(CountMath.isDep(e)){ const p=String(e.note).split(" "); return "Bevager "+(p[1]===p[2]?bevDay(p[1]):bevDay(p[1])+" to "+bevDay(p[2]))+": sold "+btl(+e.q||0)+(+e.left?", received "+btl(+e.left):""); }
   if(e.src==="bev") return "Bevager audit"+(e.au?" "+e.au:"")+": "+e.from+" down to "+e.to;
   const n=Math.round(-(e.d)||0)||1; return (n===1?"Took one":"Took "+n)+(e.loc?" · slot only, by the glass":""); }
 function whenTxt(t){ const d=new Date(t), today=new Date().toDateString()===d.toDateString(); return (today?"Today ":d.toLocaleDateString(undefined,{weekday:"short"})+" ")+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }
@@ -927,7 +971,7 @@ function renderReview(){
   const list=reviewList(), flagged=list.filter(x=>x.why.length).length;
   tab.textContent=list.length?"Review · "+list.length:"Review";
   const phones=new Map(); list.forEach(e=>{ if(e.src==="tap"&&e.dv) phones.set(e.dv,(phones.get(e.dv)||0)+1); });
-  let h=`<div class="toolbar">${list.length?`<button class="btn" id="apall" style="border-color:var(--ok);color:var(--ok)">Approve all ${list.length}</button>`:""}<span class="note" style="margin:0">Taps, Toast sales and Bevager audit drops count as soon as they happen. Reject one to undo it. Anything left here for 24 hours approves itself.</span></div>`;
+  let h=`<div class="toolbar">${list.length?`<button class="btn" id="apall" style="border-color:var(--ok);color:var(--ok)">Approve all ${list.length}</button>`:""}<span class="note" style="margin:0">Taps, Toast sales and Bevager syncs and audit drops count as soon as they happen. Reject one to undo it. Anything left here for 24 hours approves itself.</span></div>`;
   if(phones.size) h+=`<div class="phonerj">`+[...phones.entries()].map(([dv,n])=>`<button type="button" data-nop="${esc(dv)}">Reject all from ${esc(phoneTag(dv))}${n>1?" ("+n+")":""}</button>`).join("")+`</div>`;
   if(!list.length) h+=`<p class="empty">Nothing to review. Everything from the last 24 hours is approved.</p>`;
   else{ if(flagged) h+=`<p class="note" style="color:var(--out);margin:0 0 6px">${flagged} worth a look. They're at the top.</p>`;
@@ -945,15 +989,16 @@ async function approve(keys){
   try{ await fbReq("PATCH","tower/ok",body,true); }
   catch(e){ keys.forEach(k=>delete REV.opt[k]); renderAll(true); showToast("Not saved. Check the connection and try again.",null,true); return; }
   setTimeout(()=>{ keys.forEach(k=>delete REV.opt[k]); soon(); },5000);
-  if(keys.length>1) showToast("Approved "+keys.length+" taps.",()=>{ const b={}; keys.forEach(k=>{ b[k]=null; REV.opt[k]=null; }); renderAll(true); fbReq("PATCH","tower/ok",b,true).catch(()=>{}).then(()=>setTimeout(()=>{ keys.forEach(k=>delete REV.opt[k]); soon(); },3000)); });
+  if(keys.length>1) showToast("Approved "+keys.length+".",()=>{ const b={}; keys.forEach(k=>{ b[k]=null; REV.opt[k]=null; }); renderAll(true); fbReq("PATCH","tower/ok",b,true).catch(()=>{}).then(()=>setTimeout(()=>{ keys.forEach(k=>delete REV.opt[k]); soon(); },3000)); });
 }
 async function reject(k,quiet){
   const e=S.log.find(x=>x._k===k); if(!e) return false; const ev=Object.assign({},e); delete ev._k;
-  if(e.src==="bev"){ const g=sibs(e.id); g.forEach(id=>{ const s=S.slots[id]; if(!s) return; s.c=(e.pc==null?null:e.pc); if(e.pct) s.ct=e.pct; else delete s.ct; }); touch(g); }
+  const drop=e.src==="bev"&&!CountMath.isDep(e);
+  if(drop){ const g=sibs(e.id); g.forEach(id=>{ const s=S.slots[id]; if(!s) return; s.c=(e.pc==null?null:e.pc); if(e.pct) s.ct=e.pct; else delete s.ct; }); touch(g); }
   tap.gone.add(k); delete fb.pend[k]; if(fb.logs.v) delete fb.logs.v[k]; fbLogBuild(); renderAll(true);
   try{ await fbReq("DELETE","tower/log/"+k,undefined,true); }
   catch(x){ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); if(!quiet) showToast("Not saved. Check the connection and try again.",null,true); return false; }
-  if(!quiet) showToast(e.src==="bev"?"Rejected the audit drop for "+e.id+". Back to "+e.from+".":"Rejected "+e.id+" "+(e.n||"")+". It's back in the counts.",e.src==="bev"?null:async()=>{ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); try{ await fbReq("PUT","tower/log/"+k,ev,true); }catch(x){ showToast("Not saved. Check the connection and try again.",null,true); } });
+  if(!quiet) showToast(drop?"Rejected the audit drop for "+e.id+". Back to "+e.from+".":CountMath.isDep(e)?"Took the Bevager line for "+e.id+" back out of the count.":"Rejected "+e.id+" "+(e.n||"")+". It's back in the counts.",drop?null:async()=>{ tap.gone.delete(k); if(fb.logs.v) fb.logs.v[k]=ev; fbLogBuild(); renderAll(true); try{ await fbReq("PUT","tower/log/"+k,ev,true); }catch(x){ showToast("Not saved. Check the connection and try again.",null,true); } });
   return true;
 }
 async function rejectPhone(dv){
@@ -1776,7 +1821,7 @@ function renderLabels(){
   el.innerHTML=`<div class="labtop"><div><h1>QR labels${list.length?" · "+list.length:""}</h1><p>Scan a code to open that slot. Print, then cut. Walls: ?labels=w100. One row: ?labels=118. Everything: ?labels=all.</p></div><button type="button" id="labprint">Print</button></div><div class="labgrid">${cards||"<p>No slots matched. Try ?labels=w100, ?labels=118 or ?labels=all.</p>"}</div>`;
   const b=document.getElementById("labprint"); if(b) b.onclick=()=>print();
 }
-function renderAll(keepFocus){ reindex(); relayout(); if(LIVE&&pulls.box.v) renderPulls(); renderSummary(); renderResults(); renderDetail(keepFocus); renderWall(); renderSheet(); renderRestock(); renderUsage(); renderReview(); draw(); if(LABELS) renderLabels(); }
+function renderAll(keepFocus){ reindex(); relayout(); if(LIVE&&pulls.box.v) renderPulls(); renderSummary(); renderResults(); renderDetail(keepFocus); renderWall(); renderSheet(); renderRestock(); renderUsage(); renderReview(); renderBev(); draw(); if(LABELS) renderLabels(); }
 let MSEG="sheet";
 function showSub(){ document.querySelectorAll("#mseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.ms===MSEG)); ["sheet","usage","review"].forEach(k=>document.getElementById("v-"+k).classList.toggle("on",k===MSEG)); }
 function showView(v){ if(v==="sheet"||v==="usage"||v==="review"){ MSEG=v; showSub(); v="manage"; }
