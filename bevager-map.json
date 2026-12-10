@@ -3,7 +3,9 @@
 "keys": {
 "108A": "DuMol Pinot Noir",
 "123A": "Chateau Lynch-Bages Pauillac",
-"202A": "Sea Smoke Ten Pinot Noir"
+"202A": "Sea Smoke Ten Pinot Noir",
+"128C": "Poderi Colla Barbaresco Roncaglie",
+"130A": "Diego Morra Barolo Monvigliero"
 },
 "slots": {
 "100A": [
@@ -267,13 +269,13 @@
 "Borgogno, Barolo"
 ],
 "128C": [
-"Diego Barolo Monvigliero"
+"Poderi Colla Barbaresco Roncaglie"
 ],
 "129C": [
 "Cathiard Vineyard 'Hora'"
 ],
 "130A": [
-"Planeta Etna Rosso"
+"Diego Barolo Monvigliero"
 ],
 "130B": [
 "Luigi Einaudi Barolo Ludo"
@@ -863,9 +865,7 @@
 "335B": [
 "Antinori Solaia"
 ],
-"335C": [
-"Poderi Colla Barbaresco Roncaglie"
-],
+"335C": [],
 "336A": [
 "Penfolds \"Grange Bin 95\" Shiraz"
 ],
