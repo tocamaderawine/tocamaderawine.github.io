@@ -1,8 +1,8 @@
 {
  "v": 1,
- "t": 1796770687154,
+ "t": 1797269170249,
  "src": "Wine Reorder Budget sheet",
- "day": "2026-12-08",
+ "day": "2026-12-14",
  "items": {
   "328B": {
    "s": "plan",
@@ -225,54 +225,6 @@
    "q": 6,
    "n": "12/01 Stem #927",
    "it": "Domaine Benoit Chevalier Coteaux Bourguignons"
-  },
-  "334C": {
-   "s": "drop",
-   "q": 0,
-   "n": "Trashed",
-   "it": "Chateau Palmer 'Alter Ego' Margaux"
-  },
-  "336B": {
-   "s": "drop",
-   "q": 0,
-   "n": "Trashed",
-   "it": "Dominio de Pingus \"Flor de Pingus\" Ribera del Duero"
-  },
-  "108A": {
-   "s": "drop",
-   "q": 0,
-   "n": "Replaced by DuMol Pinot Noir",
-   "it": "George Wine Co Ceremonial Pinot Noir"
-  },
-  "123A": {
-   "s": "drop",
-   "q": 0,
-   "n": "Replaced by Lynch-Bages",
-   "it": "Chateau Pontet-Canet Pauillac"
-  },
-  "330A": {
-   "s": "drop",
-   "q": 0,
-   "n": "86'd until further notice",
-   "it": "PYCM Au Bout du Monde"
-  },
-  "103C": {
-   "s": "drop",
-   "q": 0,
-   "n": "86'd until further notice",
-   "it": "PYCM Saint Aubin"
-  },
-  "329C": {
-   "s": "drop",
-   "q": 0,
-   "n": "86'd until further notice",
-   "it": "PYCM Bourgogne Chardonnay"
-  },
-  "330B": {
-   "s": "drop",
-   "q": 0,
-   "n": "86'd until further notice",
-   "it": "PYCM Saint Aubin 1er Cru \"Hommage a Marguerite\""
   },
   "335B": {
    "s": "drop",
