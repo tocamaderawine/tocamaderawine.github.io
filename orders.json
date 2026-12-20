@@ -1,8 +1,8 @@
 {
  "v": 1,
- "t": 1797269170249,
+ "t": 1797787479669,
  "src": "Wine Reorder Budget sheet",
- "day": "2026-12-14",
+ "day": "2026-12-20",
  "items": {
   "328B": {
    "s": "plan",
@@ -15,18 +15,6 @@
    "q": 3,
    "n": "86'd in Toast over the weekend",
    "it": "Bond Vecina"
-  },
-  "102B": {
-   "s": "plan",
-   "q": 6,
-   "n": "",
-   "it": "Remoissenet, Volnay Ladoix 1er Cru"
-  },
-  "126B": {
-   "s": "plan",
-   "q": 3,
-   "n": "Out: 1 on the 11/17 audit, 1 sold since",
-   "it": "La Spinetta Barbaresco Starderi"
   },
   "213A": {
    "s": "plan",
@@ -45,12 +33,6 @@
    "q": 3,
    "n": "86'd in Toast over the weekend",
    "it": "Darioush Darius II Cabernet Sauvignon"
-  },
-  "115A": {
-   "s": "plan",
-   "q": 3,
-   "n": "Cost is the Hundred Acre item in Bevager (listed as 'Wraith')",
-   "it": "Hundred Acre Cabernet Sauvignon Dark Ark"
   },
   "207B": {
    "s": "plan",
@@ -88,12 +70,6 @@
    "n": "on the 11/20 reorder list but left off this sheet",
    "it": "Biondi Santi Rosso"
   },
-  "300C": {
-   "s": "plan",
-   "q": 1,
-   "n": "out at the 12/01 audit",
-   "it": "Heitz C-91 2018"
-  },
   "203A": {
    "s": "plan",
    "q": 6,
@@ -117,24 +93,6 @@
    "q": 1,
    "n": "out at the 12/01 audit",
    "it": "Sokol Blosser Kalita Pinot Noir"
-  },
-  "317A": {
-   "s": "plan",
-   "q": 3,
-   "n": "0.42 bottle left at the 12/01 audit (by the glass, par 3)",
-   "it": "Secret del Priorat"
-  },
-  "317B": {
-   "s": "plan",
-   "q": 3,
-   "n": "0.42 bottle left at the 12/01 audit (by the glass, par 3)",
-   "it": "Secret del Priorat"
-  },
-  "317C": {
-   "s": "plan",
-   "q": 3,
-   "n": "0.42 bottle left at the 12/01 audit (by the glass, par 3)",
-   "it": "Secret del Priorat"
   },
   "101A": {
    "s": "plan",
@@ -178,17 +136,113 @@
    "n": "out at the 11/24 and 12/01 audits",
    "it": "Domaine Morey - Coffinet Bourgogne Rouge"
   },
-  "128C": {
+  "310A": {
+   "s": "plan",
+   "q": 12,
+   "n": "1.74 left in the tower (par 3)",
+   "it": "Etude 'Grace Benoist Ranch' Chardonnay"
+  },
+  "310B": {
+   "s": "plan",
+   "q": 12,
+   "n": "1.74 left in the tower (par 3)",
+   "it": "Etude 'Grace Benoist Ranch' Chardonnay"
+  },
+  "310C": {
+   "s": "plan",
+   "q": 12,
+   "n": "1.74 left in the tower (par 3)",
+   "it": "Etude 'Grace Benoist Ranch' Chardonnay"
+  },
+  "132B": {
    "s": "plan",
    "q": 1,
-   "n": "out at the 11/24 and 12/01 audits",
-   "it": "Poderi Colla Barbaresco Roncaglie"
+   "n": "out in the tower (par 1)",
+   "it": "Guaname Red Blend"
   },
-  "221B": {
-   "s": "hold",
+  "118A": {
+   "s": "plan",
    "q": 1,
-   "n": "On backorder",
-   "it": "La Chablisienne Chablis Grenouilles"
+   "n": "out in the tower (par 1)",
+   "it": "Chateau Corbin Red"
+  },
+  "119B": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Chappellet Napa Valley Cabernet Franc"
+  },
+  "133C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "La Rioja Alta Vina Ardanza Reserva, Rioja"
+  },
+  "121C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Orin Swift Mercury Head Cabernet Sauvignon"
+  },
+  "129C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Cathiard Vineyard Hora"
+  },
+  "130A": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Diego Morra Barolo Monvigliero"
+  },
+  "104C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Domaine Joseph Roty Gevrey Chambertin"
+  },
+  "324C": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Ruinart Blanc De Blancs"
+  },
+  "332A": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Coche-Dury Bourgogne Pinot Noir"
+  },
+  "125A": {
+   "s": "plan",
+   "q": 1,
+   "n": "out in the tower (par 1)",
+   "it": "Gaja Brunello Pieve Santa Restituta"
+  },
+  "212B": {
+   "s": "plan",
+   "q": 6,
+   "n": "set to To order (6) in the tower",
+   "it": "Fortunate Son Red Diplomat"
+  },
+  "303A": {
+   "s": "plan",
+   "q": 3,
+   "n": "out in the tower (par 3)",
+   "it": "Freixenet Blanc de Blancs Brut"
+  },
+  "303B": {
+   "s": "plan",
+   "q": 3,
+   "n": "out in the tower (par 3)",
+   "it": "Freixenet Blanc de Blancs Brut"
+  },
+  "303C": {
+   "s": "plan",
+   "q": 3,
+   "n": "out in the tower (par 3)",
+   "it": "Freixenet Blanc de Blancs Brut"
   },
   "307A": {
    "s": "ord",
@@ -226,11 +280,29 @@
    "n": "12/01 Stem #927",
    "it": "Domaine Benoit Chevalier Coteaux Bourguignons"
   },
-  "335B": {
-   "s": "drop",
-   "q": 0,
-   "n": "Not coming back",
-   "it": "Antinori Solaia"
+  "102B": {
+   "s": "ord",
+   "q": 6,
+   "n": "12/17 Stem #945",
+   "it": "Remoissenet, Volnay Ladoix 1er Cru"
+  },
+  "320A": {
+   "s": "ord",
+   "q": 12,
+   "n": "12/17 Stem #945",
+   "it": "Terres Blondes Gamay De Loire"
+  },
+  "320B": {
+   "s": "ord",
+   "q": 12,
+   "n": "12/17 Stem #945",
+   "it": "Terres Blondes Gamay De Loire"
+  },
+  "320C": {
+   "s": "ord",
+   "q": 12,
+   "n": "12/17 Stem #945",
+   "it": "Terres Blondes Gamay De Loire"
   }
  }
 }
