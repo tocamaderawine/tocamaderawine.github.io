@@ -1,5 +1,5 @@
 {
-"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 130C: its old Bevager item no longer exists, so it has no name yet. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine.",
+"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28.",
 "keys": {
 "108A": "DuMol Pinot Noir",
 "123A": "Chateau Lynch-Bages Pauillac",
@@ -79,9 +79,7 @@
 "Illahe Bon Sauvage Pinot Noir",
 "Illahe Bon Sauvage Pinot Noir 2022 750ml"
 ],
-"108C": [
-"Domaine des Tours Vin de Pays de Vaucluse Rouge"
-],
+"108C": [],
 "109A": [
 "Brooks Janus Pinot Noir"
 ],
@@ -808,8 +806,7 @@
 "329A": [
 "Fantesca Chardonnay"
 ],
-"329B": [
-],
+"329B": [],
 "329C": [
 "PYCM Bourgogne Chardonnay"
 ],
@@ -856,15 +853,11 @@
 "334B": [
 "DRC La Tache Grand Cru"
 ],
-"334C": [
-"Chateau Palmer 'Alter Ego' Margaux"
-],
+"334C": [],
 "335A": [
 "Chateau Rayas Chateauneuf Du Pape Rouge"
 ],
-"335B": [
-"Antinori Solaia"
-],
+"335B": [],
 "335C": [],
 "336A": [
 "Penfolds \"Grange Bin 95\" Shiraz"
