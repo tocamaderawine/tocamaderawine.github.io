@@ -10,7 +10,7 @@ Staff address: https://tocamaderawine.github.io
 
 ## Ordering from the Reorder list
 
-Managers type bottle counts and check wines right on Restock > Reorder. `order-list.js` holds the rules.
+Managers type bottle counts and check wines right on the Restock page. `order-list.js` holds the rules.
 
 - **Send to Claude** opens a new Claude chat with the checked wines filled in (and copies the same text). Claude builds a draft order in Bevager. It never sends or submits an order; Ben does that.
 - Sent wines, and ones marked **Already on order**, become On order and leave the list. On-order wines stay hidden behind **Show** at the bottom. The Bevager sync clears On order when the delivery is received.

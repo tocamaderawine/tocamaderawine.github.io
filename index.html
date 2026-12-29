@@ -276,7 +276,6 @@ body.offline .livestat i{background:var(--low)}
 .lrow .lm b{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .lm small{font-size:12.5px;color:var(--muted)}
 .lrow .lm small.r{color:var(--out);font-weight:500}
-.lrow .lm small.a{color:var(--low)}
 .lrow .lq{display:flex;flex-direction:column;align-items:flex-end}
 .lrow .lq b{font-family:var(--display);font-weight:700;font-size:26px;line-height:1}
 .lrow .lq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -1384,7 +1383,7 @@ function drawDoor(q,labelAt){
 function draw(){ renderWallRow(); if(!CW||mode==="wall") return; cx.clearRect(0,0,CW,CH); polys=[]; GLOW=[]; if(mode==="in") drawInside(); else drawOutside(); for(const [q,id] of GLOW) pullGlow(q,id); }
 /* ---------- Wall view: one wall straight on, as a list of tiles ---------- */
 let WALL=0, WR="";
-const SIDE=["On your left as you walk in","Straight ahead as you walk in","On your right as you walk in"], SIDE2=["On your left","Straight ahead","On your right · by the glass"];
+const SIDE=["On your left as you walk in","Straight ahead as you walk in","On your right as you walk in"];
 function wallSec(){ return S.sections[Math.max(0,Math.min(S.sections.length-1,WALL))]; }
 function renderWall(){
   const el=document.getElementById("wall"); if(!el||mode!=="wall") return; const sec=wallSec(), L=sec&&LAY[sec.id]; if(!L) return;
@@ -1672,18 +1671,17 @@ function whereText(id){
 
 /* ---------- panels ---------- */
 function renderSummary(){
-  const br=LIVE?bringRows().length:0, re=restockRows().length, can=LIVE&&fbCan(), rv=can?reviewList().length:0;
+  const re=restockRows().length, can=LIVE&&fbCan(), rv=can?reviewList().length:0;
   let h="";
-  if(LIVE) h+=`<button class="pill2${br?"":" quiet"}" data-go="up"><i style="background:${br?"var(--low)":"#5E5752"}"></i>${br?br+(br===1?" slot to fill":" slots to fill"):"No slots to fill"}</button>`;
   h+=`<button class="pill2${re?"":" quiet"}" data-go="re"><i style="background:${re?"var(--out)":"#5E5752"}"></i>${re?re+" to reorder":"Nothing to reorder"}</button>`;
   if(can) h+=`<button class="pill2${rv?"":" quiet"}" data-go="rv"><i style="background:${rv?"var(--accent)":"#5E5752"}"></i>${rv?rv+" to review":"All reviewed"}</button>`;
   document.getElementById("pills").innerHTML=h;
-  const bR=document.getElementById("bRestock"), nR=LIVE?br:re; bR.hidden=!nR; bR.textContent=nR; bR.style.background=LIVE?"var(--low)":"var(--out)";
+  const bR=document.getElementById("bRestock"); bR.hidden=!re; bR.textContent=re; bR.style.background="var(--out)";
   const bM=document.getElementById("bManage"); bM.hidden=!rv; bM.textContent=rv; bM.style.background="var(--accent)";
   document.getElementById("src").textContent=LIVE?((S.sync&&S.sync.audit?"Building counts are the Bevager audit from "+String(S.sync.audit).split(",")[0]+", minus taps and Toast sales since.":"Building counts minus taps and Toast sales.")+" Updates live."):(S.sync?("Counts from "+S.sync.src+" "+S.sync.audit+"."):"");
 }
 document.getElementById("pills").onclick=e=>{ const b=e.target.closest("[data-go]"); if(!b) return; const g=b.dataset.go;
-  if(g==="up"||g==="re"){ RSEG=g; showView("restock"); } else if(g==="rv") showView("review"); };
+  if(g==="re") showView("restock"); else if(g==="rv") showView("review"); };
 function renderFaces(){}
 const AVATAR='<svg class="ava" viewBox="0 0 120 150" role="img" aria-label="Cartoon sommelier"><path d="M22 150c0-22 14-33 38-33s38 11 38 33z" fill="#1d1b1c"/><path d="M50 117l10 16 10-16-3-7H53z" fill="#0d0c0d"/><path d="M36 121l15-6 7 20-9 15H40zM84 121l-15-6-7 20 9 15h9z" fill="#2b292a"/><circle cx="81" cy="136" r="3.6" fill="#c9a86a" stroke="#6b5526" stroke-width=".8"/><rect x="51" y="100" width="18" height="16" rx="6" fill="#dca98c"/><ellipse cx="17" cy="64" rx="8" ry="12" fill="#e6b396"/><ellipse cx="103" cy="64" rx="8" ry="12" fill="#e6b396"/><ellipse cx="17" cy="65" rx="3.5" ry="6.5" fill="#cf957a"/><ellipse cx="103" cy="65" rx="3.5" ry="6.5" fill="#cf957a"/><path d="M20 58C20 28 38 12 60 12s40 16 40 46c0 30-17 52-40 52S20 88 20 58z" fill="#efc1a4"/><path d="M26 80c4 18 17 30 34 30s30-12 34-30c-5 12-13 19-22 22H48c-9-3-17-10-22-22z" fill="#6a4630" opacity=".22"/><path d="M46 99q14-6 28 0q-2 11-14 11t-14-11z" fill="#5f3f2c"/><path class="mouth" d="M54 91h12" stroke="#9c5148" stroke-width="2.2" stroke-linecap="round" fill="none"/><path class="em smile" d="M46 86q14 4 28 0q-2 12-14 12t-14-12z" fill="#fff" stroke="#9c5148" stroke-width="1.8" stroke-linejoin="round"/><g class="em sipmove"><path d="M-9-31q0 17 9 17t9-17z" fill="rgba(255,255,255,.28)" stroke="#e8e2dc" stroke-width="1.2"/><path d="M-8-25q1 10 8 10t8-10z" fill="#7b1e2b"/><path d="M0-14v12M-6-2h12" stroke="#e8e2dc" stroke-width="1.6" stroke-linecap="round"/><circle cx="0" cy="-7" r="6.5" fill="#efc1a4" stroke="#cf957a" stroke-width="1"/></g><g transform="translate(20 132) rotate(18)"><g class="em popmove"><rect x="-7" y="-34" width="14" height="36" rx="3" fill="#1f3d2a"/><rect x="-3" y="-50" width="6" height="18" fill="#1f3d2a"/><rect x="-3.6" y="-52" width="7.2" height="9" rx="1.5" fill="#c9a86a"/><rect x="-7" y="-24" width="14" height="10" fill="#efe6d0"/><circle cx="0" cy="-8" r="6.5" fill="#efc1a4" stroke="#cf957a" stroke-width="1"/><rect class="cork" x="-3" y="-58" width="6" height="7" rx="2" fill="#d9b98a" stroke="#a88755" stroke-width=".8"/><g class="foam" fill="#fff8e6"><circle class="f1" cx="0" cy="-54" r="2.6"/><circle class="f2" cx="0" cy="-54" r="2"/><circle class="f3" cx="0" cy="-54" r="2.3"/><circle class="f4" cx="0" cy="-54" r="1.7"/><circle class="f5" cx="0" cy="-54" r="2.1"/><circle class="f6" cx="0" cy="-54" r="1.6"/></g></g></g><g transform="translate(102 120)"><g class="em flipmove"><rect x="-8" y="8" width="16" height="26" fill="#1d1b1c"/><rect x="-3.2" y="-27" width="6.4" height="24" rx="3.2" fill="#efc1a4" stroke="#cf957a" stroke-width="1"/><rect x="-10" y="-9" width="20" height="18" rx="6" fill="#efc1a4" stroke="#cf957a" stroke-width="1"/><path d="M-4-8v6M4-8v6" stroke="#cf957a" stroke-width="1" stroke-linecap="round"/></g></g><path d="M22 50c-2-20 8-36 26-42l3-6 5 5 6-7 4 7 7-5 2 7c14 5 24 20 23 41-4-12-9-19-16-23-9 3-25 3-34 0-9 3-17 9-26 23z" fill="#4b3023"/><path d="M34 53c5-4 12-5 18-3M86 53c-5-4-12-5-18-3" stroke="#3a241a" stroke-width="3.4" stroke-linecap="round" fill="none"/><g class="ava-eyes"><ellipse cx="44" cy="63" rx="6.5" ry="5.5" fill="#fff"/><ellipse cx="76" cy="63" rx="6.5" ry="5.5" fill="#fff"/><circle cx="45" cy="63.5" r="3.4" fill="#5d7f96"/><circle cx="77" cy="63.5" r="3.4" fill="#5d7f96"/><circle cx="45" cy="63.5" r="1.6" fill="#17110f"/><circle cx="77" cy="63.5" r="1.6" fill="#17110f"/><circle cx="46.3" cy="62" r=".9" fill="#fff"/><circle cx="78.3" cy="62" r=".9" fill="#fff"/></g><path d="M58 66c-2 6-4 9-3 12 2 2 8 2 10 0" stroke="#c98d73" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
 let EMO={sel:null,cls:"",t0:0};
@@ -1805,17 +1803,7 @@ function restockRows(all){
     .sort((a,b)=>(a.have<=0?0:1)-(b.have<=0?0:1)||b.need-a.need||a.n.localeCompare(b.n)); // by need, not the typed number, so nothing moves while you type
   return all?rows:rows.filter(r=>r.g==="plan"||r.g==="below");
 }
-function bringRows(){
-  if(!LIVE) return [];
-  const out=[], ord={}; S.sections.forEach((x,i)=>ord[x.id]=i);
-  for(const s of slotList()){ const d=slot(s.id); if(!d.n) continue; const h=here(s.id); if(h==null) continue; const f=fillOf(s.id); if(!(h===0||(f&&h<f))) continue;
-    const g=sibs(s.id), oh=onHand(s.id), back=oh==null?null:Math.floor(oh-g.reduce((a,k)=>a+(here(k)||0),0)+1e-9), want=f?f-h:null;
-    const bring=back!=null&&back<=0?0:(want==null?back:(back==null?want:Math.min(want,back)));
-    if(h>0&&!(bring>0)) continue; // part full with nothing in the back to add: nothing to do
-    out.push({id:s.id,sec:s.sec.id,row:s.row,n:d.n,h,f,want,back,bring}); }
-  return out.sort((a,b)=>ord[a.sec]-ord[b.sec]||a.row-b.row||a.id.localeCompare(b.id));
-}
-let RSEG=null, SHOWORD=false;
+let SHOWORD=false;
 // Update the list in place: only what changed, never the number being typed. Rebuilding it would take the keyboard, or a tap, away mid-order.
 function morph(el,h){ const t=document.createElement("div"), ae=document.activeElement, typing=ae&&ae.dataset&&ae.dataset.oq&&el.contains(ae)?ae:null; t.innerHTML=h;
   const ids=x=>[...x.querySelectorAll("[data-oq]")].map(i=>i.dataset.oq).join();
@@ -1829,40 +1817,27 @@ function morph(el,h){ const t=document.createElement("div"), ae=document.activeE
     kids(x,y); };
   kids(el,t); }
 function renderRestock(){
-  const allRows=restockRows(true), rows=allRows.filter(r=>r.g==="plan"||r.g==="below"), unk=slotList().filter(s=>status(s.id)==="unk").length, br=bringRows();
-  const wineSlots=slotList().filter(s=>slot(s.id).n), uncounted=LIVE?wineSlots.filter(s=>here(s.id)==null).length:0;
-  if(!LIVE) RSEG="re"; else if(!RSEG) RSEG="up";
-  let h=`<div class="ph2"><div><h2>Restock</h2><p>${RSEG==="up"?"Wall by wall, bottom to top. One trip.":(canOrder()?"Type how many, check the wines, send.":"What to order and what's left off.")}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="copysheet" type="button">Copy for Sheet</button><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div>
+  const allRows=restockRows(true), rows=allRows.filter(r=>r.g==="plan"||r.g==="below"), unk=slotList().filter(s=>status(s.id)==="unk").length;
+  let h=`<div class="ph2"><div><h2>Restock</h2><p>${canOrder()?"Type how many, check the wines, send.":"What to order and what's left off."}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="copysheet" type="button">Copy for Sheet</button><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div>
     <p class="note" id="copied" style="margin:4px 4px 0"></p><textarea id="copyOut" readonly aria-label="Restock list text"></textarea>`;
-  if(LIVE) h+=`<div class="seg subseg" role="tablist" aria-label="Restock lists"><button role="tab" data-rs="up" aria-selected="${RSEG==="up"}">Bring up · ${br.length}</button><button role="tab" data-rs="re" aria-selected="${RSEG==="re"}">Reorder · ${rows.length}</button></div>`;
-  if(RSEG==="up"){
-    if(!br.length) h+=`<p class="empty">${uncounted===wineSlots.length?"No slots have been counted yet. Count a wall and the empty slots show up here.":"Every counted slot is full."}</p>${uncounted?`<div class="toolbar">${S.sections.map(sec=>`<button class="btn" type="button" data-countwall="${esc(sec.id)}">Count the ${esc(sec.id)}s</button>`).join("")}</div>`:""}`;
-    else{ let last="";
-      for(const r of br){ if(r.sec!==last){ last=r.sec; h+=`<div class="wallh"><b>${r.sec}s wall</b><span>${SIDE2[FACE_OF[r.sec]]||""}</span><button class="btn" type="button" data-countwall="${esc(r.sec)}">Count this wall</button></div>`; }
-        const none=r.back!=null&&r.back<=0, short=!none&&r.want!=null&&r.bring!=null&&r.bring<r.want;
-        const sub=(r.h===0?"Empty":r.h+(r.f?" of "+r.f:"")+" in the slot")+(none?" · none in back":short?" · only "+r.bring+" in back":"");
-        h+=`<button class="lrow" data-slot="${r.id}"><span class="lc">${r.id}</span><span class="lm"><b>${esc(r.n)}</b><small class="${none?"r":r.h===0||short?"a":""}">${esc(sub)}</small></span>${none?`<span class="lq r"><span>Reorder</span></span>`:`<span class="lq"><b>${r.bring==null?"Fill":r.bring}</b><span>Bring</span></span>`}</button>`; } }
-    if(uncounted&&uncounted<wineSlots.length) h+=`<p class="note" style="margin-top:12px">${uncounted} of ${wineSlots.length} wine slots haven't been counted, so they can't show up here.</p>`;
-  } else {
-    const grp=k=>allRows.filter(r=>r.g===k), stock=r=>(r.have<=0?"Out":"Have "+r.have+" · par "+r.par)+(r.slots.length>1?" · slots "+r.slots.join(", "):"");
-    const row=(r,right,cls,sub)=>`<button class="lrow${cls?" "+cls:""}" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0&&cls!=="dim"?"r":""}">${esc(sub||stock(r))}</small></span>${right}</button>`;
-    const sec=(t,sub,list,fn)=>list.length?`<div class="wallh"><b>${t}</b><span>${sub}</span></div>`+list.map(fn).join(""):"";
-    const P=grp("plan"), B=grp("below"), Hd=grp("hold"), O=grp("ord"), D=grp("drop");
-    if(!P.length&&!B.length) h+=`<p class="empty">Nothing to order right now.</p>`;
-    const can=canOrder(), sent=S.sent&&Date.now()-S.sent.t<864e5?S.sent:null;
-    const orow=(r,sub)=>can?`<div class="lrow ord"><label class="ock"><input type="checkbox" data-ck="${r.slots[0]}" aria-label="Check ${esc(r.n)}"${r.on?" checked":""}></label><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0?"r":""}">${esc(sub)}</small></span></button><label class="oq"><input data-oq="${r.slots[0]}" inputmode="numeric" autocomplete="off" value="${r.qty}" aria-label="Bottles of ${esc(r.n)} to order"><span>Order</span></label></div>`
-      :row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.qty}</b><span>Order</span></span>`,"",sub);
-    if(can&&sent) h+=`<div class="osent"><p><b>Sent to Claude</b> ${esc(OrderList.when(sent.t))}. ${esc(OrderList.total(sent.lines))}.</p><div><a class="btn" data-again href="${esc(OrderList.link(sent))}" target="_blank" rel="noopener">Open again</a><button class="btn" type="button" data-putback>Put back on the list</button></div></div>`;
-    h+=sec("To order",P.length+" on the budget",P,r=>orow(r,stock(r)+(r.o.n?" · "+r.o.n:"")));
-    h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>orow(r,stock(r)));
-    h+=sec("Waiting",Hd.length+" held",Hd,r=>row(r,`<span class="lq"><span>Wait</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
-    if(O.length) h+=`<div class="ohid"><span>${O.length} on order${SHOWORD?"":", hidden"}</span><button class="btn" type="button" data-showord>${SHOWORD?"Hide":"Show"}</button></div>`;
-    if(SHOWORD) h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(fbCan()?`<button type="button" class="btn rcv" data-rcv="${esc(r.slots[0])}">Received</button>`:""));
-    if(D.length) h+=`<div class="wallh"><b>Not reordering</b><span>${D.length} out, left off</span></div><div class="drops">`+D.map(r=>`<button data-slot="${r.slots[0]}" title="${esc(r.o.n||"")}">${esc(r.n)}</button>`).join("")+`</div>`;
-    if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
-    if(can){ const on=rows.filter(r=>r.on), ls=OrderList.lines(on);
-      h+=`<div class="obar" id="obar"${on.length?"":" hidden"}><b>${esc(OrderList.total(ls))}</b><div><button class="btn" type="button" data-onord>Already on order</button><a class="btn go" data-send href="https://claude.ai/new" target="_blank" rel="noopener">Send to Claude</a></div></div>`; }
-  }
+  const grp=k=>allRows.filter(r=>r.g===k), stock=r=>(r.have<=0?"Out":"Have "+r.have+" · par "+r.par)+(r.slots.length>1?" · slots "+r.slots.join(", "):"");
+  const row=(r,right,cls,sub)=>`<button class="lrow${cls?" "+cls:""}" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0&&cls!=="dim"?"r":""}">${esc(sub||stock(r))}</small></span>${right}</button>`;
+  const sec=(t,sub,list,fn)=>list.length?`<div class="wallh"><b>${t}</b><span>${sub}</span></div>`+list.map(fn).join(""):"";
+  const P=grp("plan"), B=grp("below"), Hd=grp("hold"), O=grp("ord"), D=grp("drop");
+  if(!P.length&&!B.length) h+=`<p class="empty">Nothing to order right now.</p>`;
+  const can=canOrder(), sent=S.sent&&Date.now()-S.sent.t<864e5?S.sent:null;
+  const orow=(r,sub)=>can?`<div class="lrow ord"><label class="ock"><input type="checkbox" data-ck="${r.slots[0]}" aria-label="Check ${esc(r.n)}"${r.on?" checked":""}></label><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0?"r":""}">${esc(sub)}</small></span></button><label class="oq"><input data-oq="${r.slots[0]}" inputmode="numeric" autocomplete="off" value="${r.qty}" aria-label="Bottles of ${esc(r.n)} to order"><span>Order</span></label></div>`
+    :row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.qty}</b><span>Order</span></span>`,"",sub);
+  if(can&&sent) h+=`<div class="osent"><p><b>Sent to Claude</b> ${esc(OrderList.when(sent.t))}. ${esc(OrderList.total(sent.lines))}.</p><div><a class="btn" data-again href="${esc(OrderList.link(sent))}" target="_blank" rel="noopener">Open again</a><button class="btn" type="button" data-putback>Put back on the list</button></div></div>`;
+  h+=sec("To order",P.length+" on the budget",P,r=>orow(r,stock(r)+(r.o.n?" · "+r.o.n:"")));
+  h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>orow(r,stock(r)));
+  h+=sec("Waiting",Hd.length+" held",Hd,r=>row(r,`<span class="lq"><span>Wait</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
+  if(O.length) h+=`<div class="ohid"><span>${O.length} on order${SHOWORD?"":", hidden"}</span><button class="btn" type="button" data-showord>${SHOWORD?"Hide":"Show"}</button></div>`;
+  if(SHOWORD) h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(fbCan()?`<button type="button" class="btn rcv" data-rcv="${esc(r.slots[0])}">Received</button>`:""));
+  if(D.length) h+=`<div class="wallh"><b>Not reordering</b><span>${D.length} out, left off</span></div><div class="drops">`+D.map(r=>`<button data-slot="${r.slots[0]}" title="${esc(r.o.n||"")}">${esc(r.n)}</button>`).join("")+`</div>`;
+  if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
+  if(can){ const on=rows.filter(r=>r.on), ls=OrderList.lines(on);
+    h+=`<div class="obar" id="obar"${on.length?"":" hidden"}><b>${esc(OrderList.total(ls))}</b><div><button class="btn" type="button" data-onord>Already on order</button><a class="btn go" data-send href="https://claude.ai/new" target="_blank" rel="noopener">Send to Claude</a></div></div>`; }
   const el=document.getElementById("v-restock"); morph(el,h);
   const sheetTxt=()=>{ const head=["Status","Qty","Bevager name","Slots","Have","Par","Note"];
     const label={plan:"To order",below:"Below par",ord:"On order",hold:"Waiting",drop:"Not reordering"};
@@ -1873,14 +1848,12 @@ function renderRestock(){
     try{ navigator.clipboard.writeText(txt).then(()=>{ msg.textContent=ok; },fallback); }catch(e){ fallback(); } };
   document.getElementById("copysheet").onclick=()=>copyText(sheetTxt(),"Copied for Google Sheets. Paste into a cell and the columns will split.");
   document.getElementById("copy").onclick=()=>{ const d=new Date().toLocaleDateString();
-    const up=br.length?"Bring up to the tower "+d+"\n"+br.map(r=>`${r.id}  ${r.n}: ${r.bring==null?"fill it":r.bring>0?"bring "+r.bring:"none in back"} (has ${r.h}${r.f?" of "+r.f:""})`).join("\n")+"\n\n":"";
     const line=r=>`${r.qty} x ${r.w&&r.w[0]!=="~"?r.w:r.n} (${r.slots.join(", ")}) have ${r.have}, par ${r.par}`, by=k=>allRows.filter(r=>r.g===k);
     const more=[["On order",by("ord"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Waiting",by("hold"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Not reordering",by("drop"),r=>`${r.n} (${r.slots.join(", ")})`+(r.o.n?" · "+r.o.n:"")]]
       .filter(x=>x[1].length).map(x=>"\n\n"+x[0]+"\n"+x[1].map(x[2]).join("\n")).join("");
-    const txt=up+(rows.length?"Reorder "+d+"\n"+rows.map(r=>line(r)+(r.o&&r.o.n?" · "+r.o.n:"")).join("\n"):"Reorder: nothing to order.")+more;
+    const txt=(rows.length?"Reorder "+d+"\n"+rows.map(r=>line(r)+(r.o&&r.o.n?" · "+r.o.n:"")).join("\n"):"Reorder: nothing to order.")+more;
     copyText(txt,"Copied."); };
 }
-function goCountWall(sec){ COUNTING=true; const wall=S.sections.findIndex(x=>x.id===sec); if(wall>=0) WALL=wall; showView("sheet"); renderSheet(); const el=document.getElementById("sec-"+sec); if(el) el.scrollIntoView({block:"start"}); }
 { const el=document.getElementById("v-restock"); let t=null;
   const take=i=>{ const q=OrderList.cleanQty(i.value); if(q==null){ i.value=i.getAttribute("value"); return; } i.value=q; i.setAttribute("value",q); orderQty(i.dataset.oq,q); renderRestock(); };
   el.addEventListener("focusin",e=>{ if(e.target.dataset.oq) e.target.select(); });
@@ -1894,7 +1867,7 @@ function goCountWall(sec){ COUNTING=true; const wall=S.sections.findIndex(x=>x.i
     if(e.target.closest("[data-putback]")){ putBack(); return; }
     if(e.target.closest("[data-onord]")){ alreadyOrdered(); return; }
     if(e.target.closest("[data-showord]")){ SHOWORD=!SHOWORD; renderRestock(); } }); }
-document.getElementById("v-restock").addEventListener("click",e=>{ const s=e.target.closest("[data-rs]"); if(s){ RSEG=s.dataset.rs; renderRestock(); return; } const cw=e.target.closest("[data-countwall]"); if(cw){ goCountWall(cw.dataset.countwall); return; } const rc=e.target.closest("[data-rcv]"); if(rc){ RECV=true; openSlot(rc.dataset.rcv); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
+document.getElementById("v-restock").addEventListener("click",e=>{ const rc=e.target.closest("[data-rcv]"); if(rc){ RECV=true; openSlot(rc.dataset.rcv); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
 function renderUsage(){
   const since=Date.now()-usageDays*864e5, by={};
   for(const ev of S.log){ if(!ev||ev.d>=0||ev.t<since||ev.src==="bev"||ev.loc) continue; const nm=(ev.src==="toast"&&slot(ev.id).n)||ev.n||ev.id, k=nm.toLowerCase(); (by[k]=by[k]||{n:nm,q:0,last:0}); by[k].q=Math.round((by[k].q-ev.d)*100)/100; by[k].last=Math.max(by[k].last,ev.t); }
