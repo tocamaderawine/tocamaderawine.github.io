@@ -2,7 +2,7 @@
   "name": "toca-wine-tower",
   "private": true,
   "scripts": {
-    "test": "node --test test/count-math.test.js test/qr.test.js test/relay-log.test.mjs",
+    "test": "node --test test/count-math.test.js test/order-list.test.js test/qr.test.js test/relay-log.test.mjs",
     "test:rules": "firebase emulators:exec --only database --project demo-toca-tower \"node --test test/rules.test.mjs\""
   },
   "devDependencies": {
