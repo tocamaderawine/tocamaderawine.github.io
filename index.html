@@ -281,7 +281,8 @@ body.offline .livestat i{background:var(--low)}
 .lrow .lq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lrow .lq.r span,.lrow .lq.r b{color:var(--out)}
 .lrow.dim{opacity:.62}
-button.rcv{margin:0 0 8px 62px}
+.oact{display:flex;gap:8px;margin:0 0 8px 62px}
+.lrow.off{grid-template-columns:minmax(0,1fr) auto}
 .lrow.ord{grid-template-columns:36px minmax(0,1fr) 66px;gap:4px;padding:4px 2px}
 .lrow.ord:has(input:checked){background:rgba(214,190,140,.09)}
 .ock{display:flex;align-items:center;align-self:stretch;min-height:48px;cursor:pointer}
@@ -293,16 +294,17 @@ button.rcv{margin:0 0 8px 62px}
 .oq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .osent{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel)}
 .osent p{margin:0 0 10px;font-size:14px;color:var(--muted)}.osent p b{color:var(--text)}
-.osent div,.obar div{display:flex;gap:8px}
+.osent div{display:flex;gap:8px}
+.obar div{display:flex;gap:8px;align-items:center;flex-basis:100%;font-size:13px;color:var(--muted)}
+.obar div span{margin-right:auto}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .ohid{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:10px 2px 0;border-top:1px solid #2A2523;font-size:14px;color:var(--muted)}
 .obar{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:15;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding:12px 14px;background:#2C2624;border:1px solid var(--accent);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
 .obar[hidden]{display:none}
+body:has(#v-restock.on #obar:not([hidden])) #toast{bottom:calc(var(--navh) + 138px + env(safe-area-inset-bottom))}
 .obar b{font-size:15px;font-weight:600}
 .btn.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .lrow .lq.g b,.lrow .lq.g span{color:var(--ok,#8FB98A)}
-.drops{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 0}
-.drops button{border:1px solid var(--line-2);border-radius:99px;background:none;color:var(--muted);font-size:13px;padding:6px 11px;min-height:34px}
 .ordsel{width:100%;min-height:46px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;padding:0 10px}
 .step input.txt{font-family:inherit;font-size:16px;font-weight:400;text-align:left;padding:10px}
 .ordline{color:var(--accent)}
@@ -1238,7 +1240,7 @@ async function applyOrders(){
   } finally { ORDS.busy=false; }
 }
 /* The Reorder list: type a number, check the wine, send the checked ones to Claude, who builds the order in Bevager but never submits it.
-   Sent wines, and ones marked "Already on order", become On order and leave the list. See order-list.js. */
+   Sent wines, and ones marked On order or Don't need, leave the list and stay behind Show at the bottom. See order-list.js. */
 function canOrder(){ return !readOnly&&(!LIVE||fbCan()); }
 function pickOf(ids){ for(const k of ids){ const p=OrderList.pick(slot(k).r,wineKey(k),Date.now()); if(p) return p; } return null; }
 function rowOf(id){ return restockRows(true).find(r=>r.slots.includes(id)); }
@@ -1248,15 +1250,18 @@ function orderQty(id,v){ const r=rowOf(id), q=OrderList.cleanQty(v); if(!r||q==n
   if(r.g==="plan"&&q>0){ r.slots.forEach(k=>{ const s=S.slots[k]; if(s&&s.o) s.o=Object.assign({},s.o,{q}); }); savePick(r,{q:null}); } else savePick(r,{q}); }
 function orderSnap(rows){ const m={}; rows.forEach(r=>r.slots.forEach(k=>{ const s=S.slots[k]; m[k]={o:s.o,r:s.r}; })); return m; }
 function orderBack(m){ for(const k in m){ const s=S.slots[k]; if(!s) continue; if(m[k].o) s.o=m[k].o; else delete s.o; if(m[k].r) s.r=m[k].r; else delete s.r; } touch(Object.keys(m)); renderAll(true); }
-function markOrdered(rows,note){ const t=Date.now(), ids=[]; rows.forEach(r=>r.slots.forEach(k=>{ const s=S.slots[k]; if(!s) return; s.o={s:"ord",n:note,t}; if(r.qty>0) s.o.q=r.qty; delete s.r; ids.push(k); })); touch(ids); }
+function takeOff(rows,st,note){ const t=Date.now(), ids=[]; rows.forEach(r=>r.slots.forEach(k=>{ const s=S.slots[k]; if(!s) return; s.o={s:st,n:note,t}; if(st==="ord"&&r.qty>0) s.o.q=r.qty; delete s.r; ids.push(k); })); touch(ids); }
 function mdOf(t){ return new Date(t).toLocaleDateString("en-US",{month:"numeric",day:"numeric"}); }
-function alreadyOrdered(){ const rows=restockRows().filter(r=>r.on); if(!rows.length||!canOrder()) return; const was=orderSnap(rows);
-  markOrdered(rows,"Marked on order "+mdOf(Date.now())); renderAll(true); showToast((rows.length===1?rows[0].n+" is":rows.length+" wines are")+" on order and off the list.",()=>orderBack(was)); }
+function clearChecked(st){ const rows=restockRows().filter(r=>r.on); if(!rows.length||!canOrder()) return; const was=orderSnap(rows), one=rows.length===1;
+  takeOff(rows,st,(st==="ord"?"Marked on order ":"Not needed ")+mdOf(Date.now())); renderAll(true);
+  showToast((one?rows[0].n+" is":rows.length+" wines are")+(st==="ord"?" on order and off the list.":" off the list."),()=>orderBack(was)); }
+function backOnList(id){ const r=rowOf(id); if(!r||!canOrder()) return; const was=orderSnap([r]); r.slots.forEach(k=>{ delete S.slots[k].o; }); touch(r.slots); renderAll(true);
+  showToast(r.n+(rowOf(id)?" is back on the list.":" is at par, so it isn't on the list."),()=>orderBack(was)); }
 function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(()=>{}); }catch(e){} }
 function sendOrder(a){ // runs inside the tap, so the link it fills in is the one that opens
   const rows=restockRows().filter(r=>r.on&&r.qty>0), lines=OrderList.lines(rows); if(!lines.length||!canOrder()) return false;
   const o={t:Date.now(),lines}; a.href=OrderList.link(o); copyQuiet(OrderList.message(o));
-  setTimeout(()=>{ const was=orderSnap(rows); S.sent=JSON.parse(JSON.stringify({t:o.t,lines,was})); fb.sentD=o.t; markOrdered(rows,"Sent to Claude "+mdOf(o.t)); renderAll(true); },0);
+  setTimeout(()=>{ const was=orderSnap(rows); S.sent=JSON.parse(JSON.stringify({t:o.t,lines,was})); fb.sentD=o.t; takeOff(rows,"ord","Sent to Claude "+mdOf(o.t)); renderAll(true); },0);
   return true; }
 function putBack(){ const x=S.sent; if(!x||!canOrder()) return; const m={}, t=Date.now();
   for(const k in x.was||{}){ const s=S.slots[k]; if(!s||!s.o||s.o.s!=="ord"||s.o.n!=="Sent to Claude "+mdOf(x.t)) continue; const w=x.was[k]; m[k]={o:w.o,r:w.r?Object.assign({},w.r,{t}):null}; }
@@ -1832,12 +1837,15 @@ function renderRestock(){
   h+=sec("To order",P.length+" on the budget",P,r=>orow(r,stock(r)+(r.o.n?" · "+r.o.n:"")));
   h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>orow(r,stock(r)));
   h+=sec("Waiting",Hd.length+" held",Hd,r=>row(r,`<span class="lq"><span>Wait</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
-  if(O.length) h+=`<div class="ohid"><span>${O.length} on order${SHOWORD?"":", hidden"}</span><button class="btn" type="button" data-showord>${SHOWORD?"Hide":"Show"}</button></div>`;
-  if(SHOWORD) h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(fbCan()?`<button type="button" class="btn rcv" data-rcv="${esc(r.slots[0])}">Received</button>`:""));
-  if(D.length) h+=`<div class="wallh"><b>Not reordering</b><span>${D.length} out, left off</span></div><div class="drops">`+D.map(r=>`<button data-slot="${r.slots[0]}" title="${esc(r.o.n||"")}">${esc(r.n)}</button>`).join("")+`</div>`;
+  const back=r=>can?`<button type="button" class="btn" data-back="${esc(r.slots[0])}">Put back</button>`:"", off=[O.length&&O.length+" on order",D.length&&D.length+" not needed"].filter(Boolean).join(", ");
+  if(off) h+=`<div class="ohid"><span>${off}${SHOWORD?"":" (hidden)"}</span><button class="btn" type="button" data-showord>${SHOWORD?"Hide":"Show"}</button></div>`;
+  if(SHOWORD){
+    h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(can?`<div class="oact"><button type="button" class="btn" data-rcv="${esc(r.slots[0])}">Received</button>${back(r)}</div>`:""));
+    h+=sec("Not needed",D.length+" off the list",D,r=>`<div class="lrow off"><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small>${esc(stock(r)+(r.o.n?" · "+r.o.n:""))}</small></span></button>${back(r)}</div>`);
+  }
   if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
   if(can){ const on=rows.filter(r=>r.on), ls=OrderList.lines(on);
-    h+=`<div class="obar" id="obar"${on.length?"":" hidden"}><b>${esc(OrderList.total(ls))}</b><div><button class="btn" type="button" data-onord>Already on order</button><a class="btn go" data-send href="https://claude.ai/new" target="_blank" rel="noopener">Send to Claude</a></div></div>`; }
+    h+=`<div class="obar" id="obar"${on.length?"":" hidden"}><b>${esc(OrderList.total(ls))}</b><a class="btn go" data-send href="https://claude.ai/new" target="_blank" rel="noopener">Send to Claude</a><div><span>Take off the list:</span><button class="btn" type="button" data-onord>On order</button><button class="btn" type="button" data-noneed>Don't need</button></div></div>`; }
   const el=document.getElementById("v-restock"); morph(el,h);
   const sheetTxt=()=>{ const head=["Status","Qty","Bevager name","Slots","Have","Par","Note"];
     const label={plan:"To order",below:"Below par",ord:"On order",hold:"Waiting",drop:"Not reordering"};
@@ -1865,7 +1873,9 @@ function renderRestock(){
     const a=e.target.closest("[data-send]"); if(a){ const i=document.activeElement; if(i&&i.dataset&&i.dataset.oq){ const q=OrderList.cleanQty(i.value); if(q!=null) orderQty(i.dataset.oq,q); i.blur(); } if(!sendOrder(a)){ e.preventDefault(); showToast("Put a number on the wines you checked first."); } return; }
     if(e.target.closest("[data-again]")){ if(S.sent) copyQuiet(OrderList.message(S.sent)); return; }
     if(e.target.closest("[data-putback]")){ putBack(); return; }
-    if(e.target.closest("[data-onord]")){ alreadyOrdered(); return; }
+    if(e.target.closest("[data-onord]")){ clearChecked("ord"); return; }
+    if(e.target.closest("[data-noneed]")){ clearChecked("drop"); return; }
+    const bk=e.target.closest("[data-back]"); if(bk){ backOnList(bk.dataset.back); return; }
     if(e.target.closest("[data-showord]")){ SHOWORD=!SHOWORD; renderRestock(); } }); }
 document.getElementById("v-restock").addEventListener("click",e=>{ const rc=e.target.closest("[data-rcv]"); if(rc){ RECV=true; openSlot(rc.dataset.rcv); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
 function renderUsage(){

@@ -94,3 +94,10 @@ test("otherwise the newer of the sheet and the app wins, as before", () => {
   assert.equal(OL.sheetApplies({ s: "plan", t: 100 }, { s: "ord" }, 200), true);
   assert.equal(OL.sheetApplies({ s: "ord", by: "sheet", t: 100 }, { s: "plan" }, 200), true);
 });
+
+test("a wine taken off in the app stays off when the sheet still plans or holds it", () => {
+  const cur = { s: "drop", t: 100 };
+  assert.equal(OL.sheetApplies(cur, { s: "plan" }, 200), false);
+  assert.equal(OL.sheetApplies(cur, { s: "hold" }, 200), false);
+  assert.equal(OL.sheetApplies(cur, { s: "ord" }, 200), true);
+});

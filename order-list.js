@@ -29,7 +29,9 @@
   function sheetApplies(cur, e, rt) {
     if (!cur || cur.by === "sheet") return true;
     if (+cur.t > rt) return false;
-    return !(cur.s === "ord" && e.s === "plan");
+    if (cur.s === "ord") return e.s !== "plan";
+    if (cur.s === "drop") return e.s === "ord" || e.s === "drop";
+    return true;
   }
 
   function lines(rows) {

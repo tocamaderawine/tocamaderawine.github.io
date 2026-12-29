@@ -13,8 +13,8 @@ Staff address: https://tocamaderawine.github.io
 Managers type bottle counts and check wines right on the Restock page. `order-list.js` holds the rules.
 
 - **Send to Claude** opens a new Claude chat with the checked wines filled in (and copies the same text). Claude builds a draft order in Bevager. It never sends or submits an order; Ben does that.
-- Sent wines, and ones marked **Already on order**, become On order and leave the list. On-order wines stay hidden behind **Show** at the bottom. The Bevager sync clears On order when the delivery is received.
-- The reorder sheet can't put a wine back to To order while the app has it on order.
+- Sent wines, and checked ones marked **On order** or **Don't need**, leave the list. They stay hidden behind **Show** at the bottom, where **Put back** returns them. The Bevager sync clears On order when the delivery is received.
+- The reorder sheet can't put a wine back to To order while the app has it on order or not needed.
 - A typed number or check lapses after 14 days, or when another wine takes the slot.
 
 ## Tests
