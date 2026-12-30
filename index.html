@@ -289,9 +289,9 @@ body.offline .livestat i{background:var(--low)}
 .ock input{width:24px;height:24px;margin:0 0 0 2px;accent-color:var(--accent);cursor:pointer}
 .omain{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;min-height:52px;border:0;padding:0;background:none;text-align:left;color:var(--text)}
 .lrow.ord .lm b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.oq{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:text}
+.oq{display:flex;flex-direction:column;align-items:center;gap:1px}
 .oq input{width:100%;height:40px;padding:0;text-align:center;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;font-family:var(--display);font-weight:700;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
-.oq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.oq button{width:100%;min-height:26px;padding:0;border:0;border-radius:8px;background:none;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .osent{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel)}
 .osent p{margin:0 0 10px;font-size:14px;color:var(--muted)}.osent p b{color:var(--text)}
 .osent div{display:flex;gap:8px}
@@ -1245,12 +1245,15 @@ function canOrder(){ return !readOnly&&(!LIVE||fbCan()); }
 function pickOf(ids){ for(const k of ids){ const p=OrderList.pick(slot(k).r,wineKey(k),Date.now()); if(p) return p; } return null; }
 function rowOf(id){ return restockRows(true).find(r=>r.slots.includes(id)); }
 function savePick(r,ch){ const base=pickOf(r.slots)||{}, t=Date.now();
-  r.slots.forEach(k=>{ const s=S.slots[k]; if(!s) return; const p=Object.assign({},base,ch,{k:wineKey(k),t}); if(p.q==null) delete p.q; if(!p.on) delete p.on; s.r=p; }); touch(r.slots); }
-function orderQty(id,v){ const r=rowOf(id), q=OrderList.cleanQty(v); if(!r||q==null||!canOrder()) return; if(q===r.qty) return;
-  if(r.g==="plan"&&q>0){ r.slots.forEach(k=>{ const s=S.slots[k]; if(s&&s.o) s.o=Object.assign({},s.o,{q}); }); savePick(r,{q:null}); } else savePick(r,{q}); }
+  r.slots.forEach(k=>{ const s=S.slots[k]; if(!s) return; const p=Object.assign({},base,ch,{k:wineKey(k),t}); if(p.q==null) delete p.q; if(!p.u) delete p.u; if(!p.on) delete p.on; s.r=p; }); touch(r.slots); }
+function isBtg(id){ return sibs(id).length>=3; } // three slots of one wine: poured by the glass, ordered by the case
+function setAmount(r,num,u){ if(!canOrder()) return; if(num===r.num&&u===r.u) return;
+  if(r.g==="plan"&&num>0){ r.slots.forEach(k=>{ const s=S.slots[k]; if(!s||!s.o) return; const o=Object.assign({},s.o,{q:u==="cs"?num*r.pack:num}); if(u==="cs") o.p=r.pack; else delete o.p; s.o=o; }); savePick(r,{q:null,u}); } else savePick(r,{q:num,u}); }
+function orderQty(id,v){ const r=rowOf(id), q=OrderList.cleanQty(v); if(r&&q!=null) setAmount(r,q,r.u); }
+function orderSays(id){ const o=orderOf(id), b=isBtg(id); return OrderList.says(o,b,OrderList.packOf(slot(id).w||slot(id).n,b)); }
 function orderSnap(rows){ const m={}; rows.forEach(r=>r.slots.forEach(k=>{ const s=S.slots[k]; m[k]={o:s.o,r:s.r}; })); return m; }
 function orderBack(m){ for(const k in m){ const s=S.slots[k]; if(!s) continue; if(m[k].o) s.o=m[k].o; else delete s.o; if(m[k].r) s.r=m[k].r; else delete s.r; } touch(Object.keys(m)); renderAll(true); }
-function takeOff(rows,st,note){ const t=Date.now(), ids=[]; rows.forEach(r=>r.slots.forEach(k=>{ const s=S.slots[k]; if(!s) return; s.o={s:st,n:note,t}; if(st==="ord"&&r.qty>0) s.o.q=r.qty; delete s.r; ids.push(k); })); touch(ids); }
+function takeOff(rows,st,note){ const t=Date.now(), ids=[]; rows.forEach(r=>r.slots.forEach(k=>{ const s=S.slots[k]; if(!s) return; s.o={s:st,n:note,t}; if(st==="ord"&&r.qty>0){ s.o.q=r.qty; if(r.u==="cs") s.o.p=r.pack; } delete s.r; ids.push(k); })); touch(ids); }
 function mdOf(t){ return new Date(t).toLocaleDateString("en-US",{month:"numeric",day:"numeric"}); }
 function clearChecked(st){ const rows=restockRows().filter(r=>r.on); if(!rows.length||!canOrder()) return; const was=orderSnap(rows), one=rows.length===1;
   takeOff(rows,st,(st==="ord"?"Marked on order ":"Not needed ")+mdOf(Date.now())); renderAll(true);
@@ -1278,7 +1281,7 @@ function receiveBottles(id,n){
   const key=now+"-r"+Math.random().toString(36).slice(2,7); fb.pend[key]=ev; fb.logQ.push([key,ev]); fbLogBuild();
   RECV=false; showToast(upd.clear?"Received "+add+". Order cleared.":"Received "+add+". "+upd.left+" still on order."); renderAll(true);
 }
-function ordText(o){ if(!o) return ""; const q=+o.q||0; return ORD[o.s]+(o.s==="ord"&&q?" · "+q+" coming":o.s==="plan"&&q?" · "+q+" planned":"")+(o.n?" · "+o.n:""); }
+function ordText(o,id){ if(!o) return ""; const q=orderSays(id); return ORD[o.s]+(o.s==="ord"&&q?" · "+q+" coming":o.s==="plan"&&q?" · "+q+" planned":"")+(o.n?" · "+o.n:""); }
 function pull(id){ const s=slot(id); if(s.c>0) logEvent(id,-1); setAll(id,(s.c==null||s.c<=0)?0:Math.max(0,Math.round((s.c-1)*100)/100)); touch(sibs(id)); renderAll(); }
 function add(id){ const s=slot(id); logEvent(id,1); setAll(id,(s.c==null?0:s.c)+1); touch(sibs(id)); renderAll(); }
 function setCount(id,v){ setAll(id,(v===""||isNaN(v))?null:Math.max(0,Math.round(+v*100)/100)); touch(sibs(id)); renderAll(); }
@@ -1725,7 +1728,7 @@ function renderDetail(keepFocus){
 
       <div class="ctl" style="margin-top:10px"><label for="dOrd">Reorder</label><select id="dOrd" class="ordsel">${[["","By par"],["plan","To order (on the budget)"],["hold","Waiting (backorder)"],["ord","On order"],["drop","Don't reorder"]].map(([v,t])=>`<option value="${v}"${(orderOf(sel)||{}).s===v||(!orderOf(sel)&&!v)?" selected":""}>${t}</option>`).join("")}</select></div>
       ${orderOf(sel)?`<div class="rowctl" style="grid-template-columns:1fr 2fr;margin-top:8px"><div class="ctl"><label for="dOrdQ">Bottles</label><div class="step"><input id="dOrdQ" inputmode="numeric" value="${+orderOf(sel).q||""}" placeholder="#"></div></div><div class="ctl"><label for="dOrdN">Note</label><div class="step"><input id="dOrdN" class="txt" type="text" value="${esc(orderOf(sel).n||"")}" placeholder="e.g. 12/01 SGWS #926"></div></div></div>`:""}
-      ${orderOf(sel)&&orderOf(sel).s==="ord"?`<div class="toolbar" style="margin:0">${RECV?`<label for="rcvq">How many arrived?</label><input id="rcvq" inputmode="numeric" value="${+orderOf(sel).q||""}" style="width:72px;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:8px;text-align:center"><button class="btn" id="rcvok" type="button">Save</button><button class="btn" id="rcvcancel" type="button">Cancel</button>`:`<button class="btn" id="rcv" type="button">Received</button><span class="note" style="margin:0">Clears On order when the whole order is in. A smaller number keeps the rest on order.</span>`}</div>`:""}
+      ${orderOf(sel)&&orderOf(sel).s==="ord"?`<div class="toolbar" style="margin:0">${RECV?`<label for="rcvq">Bottles that arrived</label><input id="rcvq" inputmode="numeric" value="${+orderOf(sel).q||""}" style="width:72px;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:8px;text-align:center"><button class="btn" id="rcvok" type="button">Save</button><button class="btn" id="rcvcancel" type="button">Cancel</button>`:`<button class="btn" id="rcv" type="button">Received</button><span class="note" style="margin:0">Clears On order when the whole order is in. A smaller number keeps the rest on order.</span>`}</div>`:""}
       <p class="note">Typing a building count corrects it. The weekly Bevager audit replaces it. On order stays until you tap Received.</p></div>`
     :`<div class="edit"><div class="wpick"><input id="dName" type="text" value="${esc(s.n)}" placeholder="Wine in this slot" aria-label="Wine in this slot" autocomplete="off" spellcheck="false"><div id="wlist" class="wlist" role="listbox" hidden></div></div>
       <div class="rowctl"><div class="ctl"><label for="dCount">On hand</label><div class="step"><button id="minus" aria-label="Pulled one bottle">−</button><input id="dCount" inputmode="numeric" value="${s.c==null?"":s.c}" placeholder="?"><button id="plus" aria-label="Added one bottle">+</button></div></div>
@@ -1741,7 +1744,7 @@ function renderDetail(keepFocus){
     <div><h2 class="wname${s.n?"":" open"}">${esc(s.n||"Open slot")}</h2>${meta?`<div class="wmeta">${esc(meta)}</div>`:""}${pill}</div>
     ${f?`<div class="guide"><button class="avbtn" aria-label="Tap Ben for one of his moves">${avatarNow()}</button><p class="say">${esc(f)}</p></div>`:""}
     ${LIVE&&s.n?`<div class="hair"></div>${shelfHtml(sel)}`:oldCount}
-    ${s.n&&orderOf(sel)?`<p class="note ordline">${esc(ordText(orderOf(sel)))}</p>`:""}
+    ${s.n&&orderOf(sel)?`<p class="note ordline">${esc(ordText(orderOf(sel),sel))}</p>`:""}
     ${s.w?`<p class="note">${bevName(s)?"Bevager: "+esc(bevName(s))+(s.vt?" · "+esc(s.vt):""):"Not in Bevager"}${sibs(sel).length>1?" · stock shared with "+sibs(sel).filter(k=>k!==sel).join(", "):""}</p>`:""}
     <p class="note">${esc(whereText(sel))}</p>
     ${editor}
@@ -1804,7 +1807,7 @@ function restockRows(all){
     const k=(d.w||d.n).toLowerCase(), oh=onHand(s.id); const g=(by[k]=by[k]||{n:d.n,w:d.w,slots:[],have:0,par:0,o,low:false}); g.slots.push(s.id); g.low=g.low||low;
     g.have=oh==null?g.have:(d.w?oh:g.have+oh); g.par+=d.p; }
   const rows=Object.values(by).map(x=>{ const need=Math.max(0,Math.ceil(Math.round((x.par-x.have)*100)/100)), g=x.o?x.o.s:"below", p=g==="plan"||g==="below"?pickOf(x.slots):null;
-    return {...x,need,g,on:!!(p&&p.on),qty:OrderList.qty(p,x.o&&x.o.s!=="drop"?x.o:null,need)}; })
+    return {...x,need,g,on:!!(p&&p.on),...OrderList.amount(p,x.o&&x.o.s!=="drop"?x.o:null,need,isBtg(x.slots[0]),OrderList.packOf(x.w||x.n,isBtg(x.slots[0])))}; })
     .sort((a,b)=>(a.have<=0?0:1)-(b.have<=0?0:1)||b.need-a.need||a.n.localeCompare(b.n)); // by need, not the typed number, so nothing moves while you type
   return all?rows:rows.filter(r=>r.g==="plan"||r.g==="below");
 }
@@ -1823,7 +1826,7 @@ function morph(el,h){ const t=document.createElement("div"), ae=document.activeE
   kids(el,t); }
 function renderRestock(){
   const allRows=restockRows(true), rows=allRows.filter(r=>r.g==="plan"||r.g==="below"), unk=slotList().filter(s=>status(s.id)==="unk").length;
-  let h=`<div class="ph2"><div><h2>Restock</h2><p>${canOrder()?"Type how many, check the wines, send.":"What to order and what's left off."}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="copysheet" type="button">Copy for Sheet</button><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div>
+  let h=`<div class="ph2"><div><h2>Restock</h2><p>${canOrder()?"Type how many, check the wines, send. Tap bottles or cases to switch.":"What to order and what's left off."}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="copysheet" type="button">Copy for Sheet</button><button class="ibtn" id="copy" aria-label="Copy the list"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></div></div>
     <p class="note" id="copied" style="margin:4px 4px 0"></p><textarea id="copyOut" readonly aria-label="Restock list text"></textarea>`;
   const grp=k=>allRows.filter(r=>r.g===k), stock=r=>(r.have<=0?"Out":"Have "+r.have+" · par "+r.par)+(r.slots.length>1?" · slots "+r.slots.join(", "):"");
   const row=(r,right,cls,sub)=>`<button class="lrow${cls?" "+cls:""}" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0&&cls!=="dim"?"r":""}">${esc(sub||stock(r))}</small></span>${right}</button>`;
@@ -1831,8 +1834,8 @@ function renderRestock(){
   const P=grp("plan"), B=grp("below"), Hd=grp("hold"), O=grp("ord"), D=grp("drop");
   if(!P.length&&!B.length) h+=`<p class="empty">Nothing to order right now.</p>`;
   const can=canOrder(), sent=S.sent&&Date.now()-S.sent.t<864e5?S.sent:null;
-  const orow=(r,sub)=>can?`<div class="lrow ord"><label class="ock"><input type="checkbox" data-ck="${r.slots[0]}" aria-label="Check ${esc(r.n)}"${r.on?" checked":""}></label><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0?"r":""}">${esc(sub)}</small></span></button><label class="oq"><input data-oq="${r.slots[0]}" inputmode="numeric" autocomplete="off" value="${r.qty}" aria-label="Bottles of ${esc(r.n)} to order"><span>Order</span></label></div>`
-    :row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.qty}</b><span>Order</span></span>`,"",sub);
+  const orow=(r,sub)=>can?`<div class="lrow ord"><label class="ock"><input type="checkbox" data-ck="${r.slots[0]}" aria-label="Check ${esc(r.n)}"${r.on?" checked":""}></label><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small class="${r.have<=0?"r":""}">${esc(sub)}</small></span></button><div class="oq"><input data-oq="${r.slots[0]}" inputmode="numeric" autocomplete="off" value="${r.num}" aria-label="${r.u==="cs"?"Cases":"Bottles"} of ${esc(r.n)} to order"><button type="button" data-unit="${r.slots[0]}" aria-label="Ordering in ${r.u==="cs"?"cases. Switch to bottles":"bottles. Switch to cases"}">${OrderList.unit(r.num,r.u)}</button></div></div>`
+    :row(r,`<span class="lq${r.have<=0?" r":""}"><b>${r.num}</b><span>${OrderList.unit(r.num,r.u)}</span></span>`,"",sub);
   if(can&&sent) h+=`<div class="osent"><p><b>Sent to Claude</b> ${esc(OrderList.when(sent.t))}. ${esc(OrderList.total(sent.lines))}.</p><div><a class="btn" data-again href="${esc(OrderList.link(sent))}" target="_blank" rel="noopener">Open again</a><button class="btn" type="button" data-putback>Put back on the list</button></div></div>`;
   h+=sec("To order",P.length+" on the budget",P,r=>orow(r,stock(r)+(r.o.n?" · "+r.o.n:"")));
   h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>orow(r,stock(r)));
@@ -1840,7 +1843,7 @@ function renderRestock(){
   const back=r=>can?`<button type="button" class="btn" data-back="${esc(r.slots[0])}">Put back</button>`:"", off=[O.length&&O.length+" on order",D.length&&D.length+" not needed"].filter(Boolean).join(", ");
   if(off) h+=`<div class="ohid"><span>${off}${SHOWORD?"":" (hidden)"}</span><button class="btn" type="button" data-showord>${SHOWORD?"Hide":"Show"}</button></div>`;
   if(SHOWORD){
-    h+=sec("On order",O.length+" coming",O,r=>row(r,`<span class="lq g">${+r.o.q?`<b>${+r.o.q}</b>`:""}<span>Coming</span></span>`,"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(can?`<div class="oact"><button type="button" class="btn" data-rcv="${esc(r.slots[0])}">Received</button>${back(r)}</div>`:""));
+    h+=sec("On order",O.length+" coming",O,r=>row(r,(t=>`<span class="lq g">${t?`<b>${t.split(" ")[0]}</b><span>${t.split(" ")[1]}</span>`:"<span>Coming</span>"}</span>`)(orderSays(r.slots[0])),"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(can?`<div class="oact"><button type="button" class="btn" data-rcv="${esc(r.slots[0])}">Received</button>${back(r)}</div>`:""));
     h+=sec("Not needed",D.length+" off the list",D,r=>`<div class="lrow off"><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small>${esc(stock(r)+(r.o.n?" · "+r.o.n:""))}</small></span></button>${back(r)}</div>`);
   }
   if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
@@ -1856,7 +1859,7 @@ function renderRestock(){
     try{ navigator.clipboard.writeText(txt).then(()=>{ msg.textContent=ok; },fallback); }catch(e){ fallback(); } };
   document.getElementById("copysheet").onclick=()=>copyText(sheetTxt(),"Copied for Google Sheets. Paste into a cell and the columns will split.");
   document.getElementById("copy").onclick=()=>{ const d=new Date().toLocaleDateString();
-    const line=r=>`${r.qty} x ${r.w&&r.w[0]!=="~"?r.w:r.n} (${r.slots.join(", ")}) have ${r.have}, par ${r.par}`, by=k=>allRows.filter(r=>r.g===k);
+    const line=r=>`${r.num} ${OrderList.unit(r.num,r.u)} x ${r.w&&r.w[0]!=="~"?r.w:r.n} (${r.slots.join(", ")}) have ${r.have}, par ${r.par}`, by=k=>allRows.filter(r=>r.g===k);
     const more=[["On order",by("ord"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Waiting",by("hold"),r=>line(r)+(r.o.n?" · "+r.o.n:"")],["Not reordering",by("drop"),r=>`${r.n} (${r.slots.join(", ")})`+(r.o.n?" · "+r.o.n:"")]]
       .filter(x=>x[1].length).map(x=>"\n\n"+x[0]+"\n"+x[1].map(x[2]).join("\n")).join("");
     const txt=(rows.length?"Reorder "+d+"\n"+rows.map(r=>line(r)+(r.o&&r.o.n?" · "+r.o.n:"")).join("\n"):"Reorder: nothing to order.")+more;
@@ -1871,6 +1874,7 @@ function renderRestock(){
     const all=[...el.querySelectorAll("input[data-oq]")], n=all[all.indexOf(e.target)+d]; if(n) n.focus(); else e.target.blur(); });
   el.addEventListener("click",e=>{
     const a=e.target.closest("[data-send]"); if(a){ const i=document.activeElement; if(i&&i.dataset&&i.dataset.oq){ const q=OrderList.cleanQty(i.value); if(q!=null) orderQty(i.dataset.oq,q); i.blur(); } if(!sendOrder(a)){ e.preventDefault(); showToast("Put a number on the wines you checked first."); } return; }
+    const un=e.target.closest("[data-unit]"); if(un){ const id=un.dataset.unit, r=rowOf(id), i=el.querySelector(`input[data-oq="${id}"]`), q=OrderList.cleanQty(i.value); if(r){ if(q!=null) i.setAttribute("value",q); setAmount(r,q==null?r.num:q,r.u==="cs"?"bt":"cs"); renderRestock(); } return; }
     if(e.target.closest("[data-again]")){ if(S.sent) copyQuiet(OrderList.message(S.sent)); return; }
     if(e.target.closest("[data-putback]")){ putBack(); return; }
     if(e.target.closest("[data-onord]")){ clearChecked("ord"); return; }

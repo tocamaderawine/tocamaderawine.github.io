@@ -34,29 +34,74 @@ test("a pick lapses after 14 days so an old number can't slip into a new order",
   assert.ok(OL.pick(Object.assign({}, rec, { t: NOW - 13 * DAY }), "Krug", NOW));
 });
 
+const amt = (p, o, need, btg, pack) => { const a = OL.amount(p, o, need, btg, pack); return a.num + " " + a.u + " = " + a.qty; };
+
 test("the number shown is the typed one, then the planned one, then what par needs", () => {
-  assert.equal(OL.qty({ q: 6 }, { s: "plan", q: 3 }, 2), 6);
-  assert.equal(OL.qty(null, { s: "plan", q: 3 }, 2), 3);
-  assert.equal(OL.qty({ on: true }, null, 2), 2);
-  assert.equal(OL.qty(null, { s: "plan" }, 2), 2);
+  assert.equal(amt({ q: 6 }, { s: "plan", q: 3 }, 2, false, 6), "6 bt = 6");
+  assert.equal(amt(null, { s: "plan", q: 3 }, 2, false, 6), "3 bt = 3");
+  assert.equal(amt({ on: true }, null, 2, false, 6), "2 bt = 2");
+  assert.equal(amt(null, { s: "plan" }, 2, false, 6), "2 bt = 2");
 });
 
 test("a typed zero stays zero", () => {
-  assert.equal(OL.qty({ q: 0 }, { s: "plan", q: 3 }, 2), 0);
+  assert.equal(OL.amount({ q: 0 }, { s: "plan", q: 3 }, 2, false, 6).qty, 0);
+});
+
+test("by-the-glass wines are ordered in cases: 3 typed is 3 cases", () => {
+  assert.equal(amt({ q: 3 }, null, 3, true, 12), "3 cs = 36");
+});
+
+test("a by-the-glass wine that is only short a few bottles suggests one case", () => {
+  assert.equal(amt(null, null, 3, true, 12), "1 cs = 12");
+});
+
+test("bottles on the reorder sheet are never read as cases", () => {
+  assert.equal(amt(null, { s: "plan", q: 12 }, 3, true, 12), "1 cs = 12");
+  assert.equal(amt(null, { s: "plan", q: 6 }, 3, true, 12), "6 bt = 6");
+});
+
+test("a by-the-glass wine down for less than half a case suggests one case", () => {
+  assert.equal(amt(null, { s: "plan", q: 3 }, 3, true, 12), "1 cs = 12");
+  assert.equal(amt({ u: "bt" }, { s: "plan", q: 3 }, 3, true, 12), "3 bt = 3");
+});
+
+test("an order already placed is never rounded", () => {
+  assert.equal(OL.says({ q: 3 }, true, 12), "3 bottles");
+});
+
+test("either kind of wine can be switched to the other unit", () => {
+  assert.equal(amt({ q: 1, u: "cs" }, null, 1, false, 6), "1 cs = 6");
+  assert.equal(amt({ q: 4, u: "bt" }, null, 3, true, 12), "4 bt = 4");
+});
+
+test("what is on order reads in cases when it is whole cases, else in bottles", () => {
+  assert.equal(OL.says({ q: 36, p: 12 }), "3 cases");
+  assert.equal(OL.says({ q: 6, p: 6 }), "1 case");
+  assert.equal(OL.says({ q: 6, p: 12 }), "6 bottles");
+  assert.equal(OL.says({ q: 1 }), "1 bottle");
+  assert.equal(OL.says({ q: 12 }, true, 6), "2 cases");
+  assert.equal(OL.says({}), "");
+});
+
+test("case sizes come from Bevager where known, else 12 by the glass and 6 for the rest", () => {
+  assert.equal(OL.packOf("Torres Pazo Bruxas Albarino", true), 6);
+  assert.equal(OL.packOf("Caymus Cabernet Sauvignon", false), 12);
+  assert.equal(OL.packOf("Some New Pour", true), 12);
+  assert.equal(OL.packOf("Some New Bottle", false), 6);
 });
 
 const rows = [
-  { n: "Krug", w: "Krug Grande Cuvee NV", slots: ["101A"], g: "plan", qty: 6, on: true },
-  { n: "Sassicaia", w: "Tenuta San Guido Sassicaia 2021", slots: ["127A", "127B"], g: "below", qty: 3, on: false },
-  { n: "House Port", w: "~House Port", slots: ["330A"], g: "below", qty: 1, on: true },
-  { n: "Bond Vecina", slots: ["115B"], g: "below", qty: 0, on: true },
-  { n: "Cune", w: "Cune Reserva", slots: ["133A"], g: "ord", qty: 12, on: true },
+  { n: "Krug", w: "Krug Grande Cuvee NV", slots: ["101A"], g: "plan", num: 6, u: "bt", qty: 6, on: true },
+  { n: "Sassicaia", w: "Tenuta San Guido Sassicaia 2021", slots: ["127A", "127B"], g: "below", num: 3, u: "bt", qty: 3, on: false },
+  { n: "House Port", w: "~House Port", slots: ["330A"], g: "below", num: 1, u: "bt", qty: 1, on: true },
+  { n: "Bond Vecina", slots: ["115B"], g: "below", num: 0, u: "bt", qty: 0, on: true },
+  { n: "Cune", w: "Cune Reserva", slots: ["133A"], g: "ord", num: 1, u: "cs", qty: 12, on: true },
 ];
 
 test("only checked wines with bottles to order are sent", () => {
   assert.deepEqual(OL.lines(rows), [
-    { q: 6, n: "Krug Grande Cuvee NV", b: "101A" },
-    { q: 1, n: "House Port", b: "330A" },
+    { q: 6, u: "bt", n: "Krug Grande Cuvee NV", b: "101A" },
+    { q: 1, u: "bt", n: "House Port", b: "330A" },
   ]);
 });
 
@@ -70,8 +115,15 @@ test("the message lists every line and says never to submit", () => {
   assert.match(m, /^Build this wine order in Bevager/);
   assert.match(m, /Never send or submit/);
   assert.match(m, /Dec 29, 2026, 1:55 PM\. 2 wines, 7 bottles\./);
-  assert.match(m, /\n6 x Krug Grande Cuvee NV \(101A\)\n1 x House Port \(330A\)\n/);
+  assert.match(m, /\n6 bottles x Krug Grande Cuvee NV \(101A\)\n1 bottle x House Port \(330A\)\n/);
   assert.doesNotMatch(m, /Sassicaia/);
+});
+
+test("cases and bottles are totaled and written out separately", () => {
+  const ls = [{ q: 3, u: "cs", n: "Jeio", b: "302A" }, { q: 6, u: "bt", n: "Krug", b: "101A" }, { q: 1, u: "cs", n: "Moet", b: "304A" }];
+  assert.equal(OL.total(ls), "3 wines, 4 cases + 6 bottles");
+  assert.equal(OL.total(ls.slice(0, 1)), "1 wine, 3 cases");
+  assert.match(OL.message({ t: NOW, lines: ls }), /\n3 cases x Jeio \(302A\)\n6 bottles x Krug \(101A\)\n1 case x Moet \(304A\)\n/);
 });
 
 test("the link carries the whole message", () => {
