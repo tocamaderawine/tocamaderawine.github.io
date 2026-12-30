@@ -177,6 +177,30 @@
   // What an On order row becomes after `n` bottles are marked received.
   // n >= the ordered qty (or no qty) clears it. Less keeps On order with the rest.
   // To order / Waiting / Not reordering are never cleared here.
+  // Bottles we can say are in a wine's slots. slots: [{h, fresh}], fresh = counted since the order went on.
+  // An older count can't show more than the building has left for it.
+  function inSlots(house, slots) {
+    var f = 0, o = 0;
+    slots.forEach(function (s) { if (s.fresh) f += +s.h || 0; else o += +s.h || 0; });
+    return f + Math.min(o, Math.max(0, Math.floor(house - f + 1e-9)));
+  }
+
+  // A delivery of q bottles goes in the slots (split evenly) and the building count.
+  // Bottles already counted into a slot but not yet in the building are part of it, so they aren't added twice;
+  // slots is null when the slots already hold it all.
+  function receiveInto(q, house, slots) {
+    house = +house || 0;
+    var inn = inSlots(house, slots), add = Math.max(0, q - Math.max(0, Math.round(inn - house))), total = inn + add, n = slots.length;
+    return { house: Math.round(Math.max(house + q, inn) * 100) / 100,
+      slots: add ? slots.map(function (_, i) { return Math.floor(total / n) + (i < total % n ? 1 : 0); }) : null };
+  }
+
+  // Bottles that must have just come in when a slot is counted at h: what the slots now hold beyond the building count.
+  function arrived(h, house, others) {
+    house = +house || 0;
+    return Math.max(0, Math.round(inSlots(house, [{ h: h, fresh: true }].concat(others)) - house));
+  }
+
   function receiveUpdate(order, n) {
     n = Math.round(+n);
     if (!order || order.s !== "ord" || !(n > 0)) return { order: order || null, accepted: false, clear: false, left: order && +order.q || 0 };
@@ -246,7 +270,7 @@
 
   return {
     nrm: nrm, cnorm: cnorm, wineKey: wineKey, indexLog: indexLog, isDep: isDep, bizDay: bizDay, bizStart: bizStart, bizEnd: bizEnd, tapsSince: tapsSince,
-    used: used, onHand: onHand, here: here, applySync: applySync, receiveUpdate: receiveUpdate,
+    used: used, onHand: onHand, here: here, applySync: applySync, receiveUpdate: receiveUpdate, receiveInto: receiveInto, arrived: arrived,
     fuzzyIncludes: fuzzyIncludes, matchIds: matchIds, hitRank: hitRank, editsAtMost1: editsAtMost1
   };
 });

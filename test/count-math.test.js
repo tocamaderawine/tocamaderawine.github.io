@@ -210,3 +210,54 @@ test("business days turn over at 5 AM Arizona", () => {
   assert.equal(CM.bizDay(Date.parse("2026-12-08T11:59:00Z")), "2026-12-07");
   assert.equal(CM.bizDay(Date.parse("2026-12-08T12:00:00Z")), "2026-12-08");
 });
+
+const old = h => ({ h, fresh: false }), now = h => ({ h, fresh: true });
+
+test("received: the whole order goes in the slot and the building count", () => {
+  assert.deepEqual(CM.receiveInto(6, 0, [old(0)]), { house: 6, slots: [6] });
+  assert.deepEqual(CM.receiveInto(3, 2, [now(2)]), { house: 5, slots: [5] });
+});
+
+test("received: a wine in several slots is split evenly between them", () => {
+  assert.deepEqual(CM.receiveInto(36, 0, [old(0), old(0), old(0)]), { house: 36, slots: [12, 12, 12] });
+  assert.deepEqual(CM.receiveInto(7, 0, [old(0), old(0)]), { house: 7, slots: [4, 3] });
+});
+
+test("received: an old slot count higher than the building count is not trusted", () => {
+  assert.deepEqual(CM.receiveInto(36, 0, [old(20), old(20), old(19)]), { house: 36, slots: [12, 12, 12] });
+  assert.deepEqual(CM.receiveInto(24, 0.26, [old(9), old(9), old(9)]), { house: 24.26, slots: [8, 8, 8] });
+});
+
+test("received: bottles kept outside the slot stay outside it", () => {
+  assert.deepEqual(CM.receiveInto(6, 5, [now(3)]), { house: 11, slots: [9] });
+});
+
+test("received: a slot counted since the order already has the delivery in it", () => {
+  assert.deepEqual(CM.receiveInto(12, 0, [now(12)]), { house: 12, slots: null });
+  assert.deepEqual(CM.receiveInto(3, 0, [now(6)]), { house: 6, slots: null });
+});
+
+test("received: the second half of an order adds to the first", () => {
+  assert.deepEqual(CM.receiveInto(12, 12, [now(12)]), { house: 24, slots: [24] });
+});
+
+test("received: slots and buildings never counted start from zero", () => {
+  assert.deepEqual(CM.receiveInto(6, null, [old(null)]), { house: 6, slots: [6] });
+});
+
+test("counted in: more bottles in the slots than in the building means they arrived", () => {
+  assert.equal(CM.arrived(6, 0, []), 6);
+  assert.equal(CM.arrived(9, 0, []), 9);
+  assert.equal(CM.arrived(6, 1, []), 5);
+});
+
+test("counted in: moving bottles from the back into the slot is not an arrival", () => {
+  assert.equal(CM.arrived(6, 11, []), 0);
+  assert.equal(CM.arrived(9, 8.6, []), 0);
+});
+
+test("counted in: the wine's other slots count once, and old counts there don't fake an arrival", () => {
+  assert.equal(CM.arrived(12, 0, [old(20), old(19)]), 12);
+  assert.equal(CM.arrived(12, 12, [now(12), old(19)]), 12);
+  assert.equal(CM.arrived(12, 24, [now(12), now(12)]), 12);
+});
