@@ -40,29 +40,11 @@
    "n": "Already on the 11/24 Maverick order (#921), 3 bottles",
    "it": "Outpost True Vineyard Cabernet Sauvignon"
   },
-  "127A": {
-   "s": "plan",
-   "q": 3,
-   "n": "was on Not Ordered only because of the old $2,300 budget",
-   "it": "Tenuta San Guido Sassicaia"
-  },
-  "127B": {
-   "s": "plan",
-   "q": 3,
-   "n": "was on Not Ordered only because of the old $2,300 budget",
-   "it": "Tenuta San Guido Sassicaia"
-  },
   "222A": {
    "s": "plan",
    "q": 3,
    "n": "on the 11/20 reorder list but left off this sheet",
    "it": "Leflaive Puligny Montrachet"
-  },
-  "203A": {
-   "s": "plan",
-   "q": 6,
-   "n": "out at the 12/01 audit",
-   "it": "Mariflor Malbec"
   },
   "203B": {
    "s": "plan",
@@ -81,24 +63,6 @@
    "q": 1,
    "n": "out at the 12/01 audit",
    "it": "Sokol Blosser Kalita Pinot Noir"
-  },
-  "101A": {
-   "s": "plan",
-   "q": 1,
-   "n": "out at the 11/24 and 12/01 audits",
-   "it": "Krug Grande Cuvee"
-  },
-  "102C": {
-   "s": "plan",
-   "q": 1,
-   "n": "out at the 11/24 and 12/01 audits",
-   "it": "Gevrey Estournelles St Jacques F. Esmonin"
-  },
-  "219A": {
-   "s": "plan",
-   "q": 1,
-   "n": "out at the 11/24 and 12/01 audits",
-   "it": "Boyer Chardonnay"
   },
   "327A": {
    "s": "plan",
@@ -261,12 +225,6 @@
    "q": 6,
    "n": "12/01 Stem #927",
    "it": "Domaine Benoit Chevalier Coteaux Bourguignons"
-  },
-  "102B": {
-   "s": "ord",
-   "q": 6,
-   "n": "12/17 Stem #945",
-   "it": "Remoissenet, Volnay Ladoix 1er Cru"
   },
   "320A": {
    "s": "ord",

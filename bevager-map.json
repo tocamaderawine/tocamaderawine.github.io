@@ -1,11 +1,23 @@
 {
-"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28.",
+"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28. 2026-12-29: 101A, 102B, 104A, 127A, 129B, 203A, 218B, 232B and 233B hold new wines, listed by the names on their Bevager item requests (fix if the Director approves them under another name); Faiveley Mercurey moved 332C to 102C, Grange 336A to 127B, Patz-Hall 216A to 219A, and 216A, 332C and 336A are empty.",
 "keys": {
 "108A": "DuMol Pinot Noir",
 "123A": "Chateau Lynch-Bages Pauillac",
 "202A": "Sea Smoke Ten Pinot Noir",
 "128C": "Poderi Colla Barbaresco Roncaglie",
-"130A": "Diego Morra Barolo Monvigliero"
+"130A": "Diego Morra Barolo Monvigliero",
+"218B": "Chateau de Sancerre Terre de Silex Sancerre Blanc",
+"101A": "Francois Mikulski Toisieres Monthelie Rouge",
+"203A": "Castello Banfi Magna Cum Laude Toscana",
+"104A": "Chapoutier La Bernardine Chateauneuf-du-Pape Rouge",
+"102B": "De Villaine La Digoine Cote Chalonnaise Rouge",
+"127A": "Senorio de P. Pecina Crianza Rioja",
+"129B": "Turnbull Oakville Reserve Cabernet Sauvignon",
+"233B": "Blackbird Dissonance Sauvignon Blanc",
+"232B": "Morgadio Condado de Tea Albarino",
+"102C": "Faiveley Mercurey Rg",
+"127B": "Penfolds \"Grange Bin 95\" Shiraz",
+"219A": "Patz-Hall Chard Sonoma Coast"
 },
 "slots": {
 "100A": [
@@ -19,10 +31,8 @@
 "Caraccioli Cellars Brut Rose"
 ],
 "101A": [
-"Krug Grande Cuvee",
-"Krug Grande Cuvee 169th",
-"Krug Grande Cuvee 171st",
-"Krug Grande Cuvee 172nd"
+"Francois Mikulski Toisieres Monthelie Rouge",
+"Francois Mikulski Toisieres Monthelie Rouge 2023"
 ],
 "101B": [
 "Louis Jadot Bourgogne Chardonnay"
@@ -38,10 +48,11 @@
 "Chateau Sociando-mallet, Haut Medoc, Bordeax"
 ],
 "102B": [
-"Remoissenet Pere & Fils Pinot Noir, Volnay"
+"De Villaine La Digoine Cote Chalonnaise Rouge",
+"De Villaine La Digoine Cote Chalonnaise Rouge 2023"
 ],
 "102C": [
-"Gevrey Estournelles St Jacques F. Esmonin"
+"Faiveley Mercurey Rg"
 ],
 "103A": [
 "Billaud Simon Chablis"
@@ -54,7 +65,8 @@
 "PYCM Saint Aubin"
 ],
 "104A": [
-"Pierre Peters Cuvee de Reserve GC NV"
+"Chapoutier La Bernardine Chateauneuf-du-Pape Rouge",
+"Chapoutier La Bernardine Chateauneuf-du-Pape Rouge 2023"
 ],
 "104B": [
 "Domaine Benoit Chevalier Coteaux Bourguignons",
@@ -251,10 +263,11 @@
 "Gaja Barolo Conteisa"
 ],
 "127A": [
-"Tenuta San Guido Sassicia"
+"Senorio de P. Pecina Crianza Rioja",
+"Senorio de P. Pecina Crianza Rioja 2020"
 ],
 "127B": [
-"Tenuta San Guido Sassicia"
+"Penfolds \"Grange Bin 95\" Shiraz"
 ],
 "127C": [
 "Antinori Tignanello"
@@ -268,6 +281,10 @@
 ],
 "128C": [
 "Poderi Colla Barbaresco Roncaglie"
+],
+"129B": [
+"Turnbull Oakville Reserve Cabernet Sauvignon",
+"Turnbull Oakville Reserve Cabernet Sauvignon 2022"
 ],
 "129C": [
 "Cathiard Vineyard 'Hora'"
@@ -329,7 +346,8 @@
 "Torbreck \"The Struie\" Syrah"
 ],
 "203A": [
-"Mariflor Malbec"
+"Castello Banfi Magna Cum Laude Toscana",
+"Castello Banfi Magna Cum Laude Toscana 2023"
 ],
 "203B": [
 "Mariflor Malbec"
@@ -399,9 +417,7 @@
 "215B": [
 "Lede Family Rhythm Cab Sauv"
 ],
-"216A": [
-"Patz-Hall Chard Sonoma Coast"
-],
+"216A": [],
 "216B": [
 "Staglin Salus Chardonnay"
 ],
@@ -415,10 +431,11 @@
 "Leflaive, Domaine Macon Verze"
 ],
 "218B": [
-"Drosophilia Blanco"
+"Chateau de Sancerre Terre de Silex Sancerre Blanc",
+"Chateau de Sancerre Terre de Silex Sancerre Blanc 2023"
 ],
 "219A": [
-"Boyer Chardonnay"
+"Patz-Hall Chard Sonoma Coast"
 ],
 "219B": [
 "Matthiasson Napa White"
@@ -498,13 +515,15 @@
 "Summer Dreams Sun Also Rises Chard"
 ],
 "232B": [
-"Summer Dreams Sun Also Rises Chard"
+"Morgadio Condado de Tea Albarino",
+"Morgadio Condado de Tea Albarino 2025"
 ],
 "233A": [
 "Morlet 'La Proportion Doree' White Blend"
 ],
 "233B": [
-"Morlet 'La Proportion Doree' White Blend"
+"Blackbird Dissonance Sauvignon Blanc",
+"Blackbird Dissonance Sauvignon Blanc 2025"
 ],
 "234A": [
 "River Farm Sauvignon Blanc"
@@ -834,9 +853,7 @@
 "332B": [
 "Dom Pousse d'Or Corton Clos du Roi Grand Cru Pinot Noir"
 ],
-"332C": [
-"Faiveley Mercurey Rg"
-],
+"332C": [],
 "333A": [
 "Dom Hudelot-Baillet Bonnes Mares Grand Cru"
 ],
@@ -859,9 +876,7 @@
 ],
 "335B": [],
 "335C": [],
-"336A": [
-"Penfolds \"Grange Bin 95\" Shiraz"
-],
+"336A": [],
 "336B": [
 "Dominio de Pingus \"Flor de Pingus\" Ribera del Duero"
 ],
