@@ -3,7 +3,7 @@ window.SEED={"t":1794442900000,"src":"Bevager audit","audit":"11/10","items":{
 "100A":{"c":2,"w":"Rebholz Riesling Sekt Extra Brut"},"100B":{"c":3,"w":"Laurent-Perrier Grand Siecle #27"},"100C":{"c":6,"w":"Caraccioli Cellars Brut Rose","vt":"2018"},
 "101A":{"n":"Mikulski Monthelie","c":3,"w":"Francois Mikulski Toisieres Monthelie Rouge","vt":"2023"},"101B":{"c":2,"w":"Louis Jadot Bourgogne Chardonnay"},"101C":{"c":4,"w":"Domaine Etienne Delarche Corton Renardes Grand Cru"},
 "102A":{"c":9,"w":"Chateau Sociando-Mallet (2 SKUs: 8 + 1)"},"102B":{"n":"De Villaine La Digoine","c":3,"w":"De Villaine La Digoine Cote Chalonnaise Rouge","vt":"2023"},"102C":{"n":"Faiveley Mercurey","w":"Faiveley Mercurey Rg"},
-"103A":{"c":2,"w":"Billaud Simon Chablis"},"103B":{"c":2,"w":"Domaine Genot-Boulanger Meursault Clos Du Cromin"},"103C":{"c":0,"w":"PYCM Saint Aubin"},
+"103A":{"c":2,"w":"Billaud Simon Chablis"},"103B":{"c":2,"w":"Domaine Genot-Boulanger Meursault Clos Du Cromin"},"103C":{"n":"Justin Girardin Pommard","w":"Justin Girardin Pommard Les Vignots","vt":"2022"},
 "104A":{"n":"Chapoutier La Bernardine","c":3,"w":"Chapoutier La Bernardine Chateauneuf-du-Pape Rouge","vt":"2023"},"104B":{"c":5,"w":"Domaine Benoit Chevallier Coteaux Bourguignon","vt":"2022"},"104C":{"c":0,"w":"Domaine Joseph Roty Gevrey Chambertin"},
 "105A":{"c":0,"w":"Frederic Esmonin Ruchottes-Chambertin Grand Cru"},"105B":{"c":2,"w":"Domaine Patrice Rion Chambolle-Musigny Les Cras","vt":"2021"},"105C":{"c":3,"w":"Anne-Sophie Dubois Fleurie les Cocottes","vt":"2025"},
 "108B":{"c":6,"w":"Illahe Bon Sauvage Pinot Noir","vt":"2022"},

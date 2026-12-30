@@ -1,5 +1,5 @@
 {
-"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28. 2026-12-29: 101A, 102B, 104A, 127A, 129B, 203A, 218B, 232B and 233B hold new wines, listed by the names on their Bevager item requests (fix if the Director approves them under another name); Faiveley Mercurey moved 332C to 102C, Grange 336A to 127B, Patz-Hall 216A to 219A, and 216A, 332C and 336A are empty.",
+"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28. 2026-12-29: 101A, 102B, 104A, 127A, 129B, 203A, 218B, 232B and 233B hold new wines, listed by the names on their Bevager item requests (fix if the Director approves them under another name); Faiveley Mercurey moved 332C to 102C, Grange 336A to 127B, Patz-Hall 216A to 219A, and 216A, 332C and 336A are empty. 2026-12-30: 103C is now the Justin Girardin Pommard Les Vignots (was PYCM Saint Aubin); its Bevager request is waiting on approval, so check the item name once it is in.",
 "keys": {
 "108A": "DuMol Pinot Noir",
 "123A": "Chateau Lynch-Bages Pauillac",
@@ -15,6 +15,7 @@
 "129B": "Turnbull Oakville Reserve Cabernet Sauvignon",
 "233B": "Blackbird Dissonance Sauvignon Blanc",
 "232B": "Morgadio Condado de Tea Albarino",
+"103C": "Justin Girardin Pommard Les Vignots",
 "102C": "Faiveley Mercurey Rg",
 "127B": "Penfolds \"Grange Bin 95\" Shiraz",
 "219A": "Patz-Hall Chard Sonoma Coast"
@@ -62,7 +63,11 @@
 "Domaine Genot-Boulanger Meursalt Clos Du Cromin"
 ],
 "103C": [
-"PYCM Saint Aubin"
+"Justin Girardin Pommard Les Vignots",
+"Justin Girardin Pommard Les Vignots 2022",
+"Justin Girardin Pommard Les Vignots Rouge",
+"Justin Girardin Les Vignots Pommard",
+"Justin Girardin Pommard"
 ],
 "104A": [
 "Chapoutier La Bernardine Chateauneuf-du-Pape Rouge",
