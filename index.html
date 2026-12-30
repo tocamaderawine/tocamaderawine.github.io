@@ -281,7 +281,11 @@ body.offline .livestat i{background:var(--low)}
 .lrow .lq span{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lrow .lq.r span,.lrow .lq.r b{color:var(--out)}
 .lrow.dim{opacity:.62}
-.oact{display:flex;gap:8px;margin:0 0 8px 62px}
+.oact{display:flex;gap:8px;margin:0 0 8px 56px}
+.lrow.onr{grid-template-columns:minmax(0,1fr) 66px;padding:4px 2px}
+.oq>span{min-height:20px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lrow.done{min-height:64px}.lrow.done .lm small{color:var(--ok,#8FB98A);font-weight:500}
+.injust{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px 56px;font-size:12.5px;font-weight:500;color:var(--ok,#8FB98A)}
 .lrow.off{grid-template-columns:minmax(0,1fr) auto}
 .lrow.ord{grid-template-columns:36px minmax(0,1fr) 66px;gap:4px;padding:4px 2px}
 .lrow.ord:has(input:checked){background:rgba(214,190,140,.09)}
@@ -1046,6 +1050,22 @@ document.getElementById("v-review").addEventListener("click",e=>{
 /* ---------- taps from the floor: no login needed ---------- */
 const DEV=(()=>{ try{ let d=localStorage.getItem(LS+"-dev"); if(!d){ d=Math.random().toString(36).slice(2,10); localStorage.setItem(LS+"-dev",d); } return d; }catch(e){ return "anon"; } })();
 const tap={gone:new Set(),toastT:null,undo:null};
+/* The app updates itself: it looks for a new version when it is opened again and every few minutes, then reloads when nobody
+   is in the middle of something, back on the same page and spot. The version is the number in sw.js. */
+const UPD={at:null,to:null,touch:Date.now()}, UPDK="toca-tower-back";
+["pointerdown","keydown"].forEach(n=>addEventListener(n,()=>{ UPD.touch=Date.now(); },{capture:true,passive:true}));
+function midTask(){ const ae=document.activeElement; if(CARD||COUNTING||fb.full||fb.dirty.size||fb.logQ.length||fb.sentD||(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=="checkbox"&&ae.type!=="hidden")) return true;
+  return !document.hidden&&(Date.now()-UPD.touch<20000||!document.getElementById("toast").hidden); }
+async function applyUpdate(){ if(!UPD.to||UPD.busy||midTask()) return; UPD.busy=true;
+  try{ const fresh=[...document.scripts].map(x=>x.src).filter(u=>u&&new URL(u).origin===location.origin).concat(location.pathname); await Promise.all(fresh.map(u=>fetch(u,{cache:"reload"}))); }catch(e){ UPD.busy=false; return; }
+  UPD.busy=false; if(midTask()) return; const on=document.querySelector(".view.on");
+  try{ sessionStorage.setItem(UPDK,JSON.stringify({t:Date.now(),v:on?on.id.slice(2):"tower",y:scrollY,ord:SHOWORD})); }catch(e){}
+  location.replace(location.pathname); }
+async function checkUpdate(){ try{ const r=await fetch("sw.js",{cache:"no-store"}), m=r.ok&&/wine-tower-v(\d+)/.exec(await r.text()); if(m){ if(UPD.at==null) UPD.at=+m[1]; else if(+m[1]>UPD.at) UPD.to=+m[1]; } }catch(e){} applyUpdate(); }
+function startUpdates(){ checkUpdate(); setInterval(()=>{ if(!document.hidden) checkUpdate(); },300000); setInterval(applyUpdate,15000);
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) applyUpdate(); else checkUpdate(); });
+  let b=null; try{ b=JSON.parse(sessionStorage.getItem(UPDK)||"null"); sessionStorage.removeItem(UPDK); }catch(e){}
+  if(b&&Date.now()-b.t<60000&&b.v!=="tower"){ showView(b.v); SHOWORD=!!b.ord; let n=0; const iv=setInterval(()=>{ if(fb.got||n++>60){ clearInterval(iv); renderAll(true); scrollTo(0,b.y); } },150); } }
 let renderT=null; function soon(){ clearTimeout(renderT); renderT=setTimeout(()=>renderAll(true),60); }
 async function fbPublic(method,path,body){ const r=await fetch(fbUrl(path),{method,headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}); if(!r.ok) throw {status:r.status}; return r.json(); }
 function showToast(msg,undo,err){ const el=document.getElementById("toast"); tap.undo=undo||null; clearTimeout(tap.toastT);
@@ -1286,16 +1306,25 @@ function bringIn(id,n,house){ // n bottles off the order, building count to hous
     fb.logQ=fb.logQ.filter(x=>x[0]!==key); undoTap(key); }};
 }
 function shelfBack(prev){ prev.forEach(([k,r])=>putShelf(k,r?Object.assign({},r,{now:false,local:false}):null)); }
-function receiveBottles(id,n){
+const JUST=new Map(), RQ={}; // on the On order list: wines just received (the row stays put and says what went in) and amounts typed but not received yet
+function receiveBottles(id,n,inRow){
   if(!fbCan()) return;
   const o=orderOf(id); n=Math.round(+n); if(!o||o.s!=="ord"||!(n>0)) return;
+  const at=inRow?onRows().findIndex(r=>r.slots[0]===id):-1, name=slot(id).n;
   const sl=slotsOf(id,o), res=CountMath.receiveInto(n,onHand(id),sl), prev=sl.map(x=>[x.id,shelfRec(x.id)]), b=bringIn(id,n,res.house);
   if(res.slots) sl.forEach((x,i)=>setHere(x.id,res.slots[i],true));
-  RECV=false; renderAll(true);
-  showToast(slot(id).n+": "+n+(n===1?" bottle":" bottles")+" in."+(res.slots?" "+sl.map((x,i)=>x.id+" has "+res.slots[i]).join(", ")+",":" The slot was already counted,")+" building has "+res.house+"."+b.left,
-    ()=>{ b.undo(); if(res.slots) shelfBack(prev); renderAll(true); });
+  const where=(res.slots?sl.map((x,i)=>x.id+" has "+res.slots[i]).join(", "):"Slot was already counted")+", building has "+res.house+".", came=n+(n===1?" bottle":" bottles")+" in";
+  const undo=()=>{ JUST.delete(id); b.undo(); if(res.slots) shelfBack(prev); renderAll(true); };
+  RECV=false; delete RQ[id]; if(inRow) JUST.set(id,{id,name,came,where,undo,at}); renderAll(true);
+  if(!inRow) showToast(name+": "+came+". "+where+b.left,undo);
 }
-function receiveAll(id){ const o=orderOf(id); if(o&&+o.q>0) receiveBottles(id,o.q); else{ RECV=true; openSlot(id); } } // no amount on the order: ask
+function receiveAll(id){ const o=orderOf(id); if(o&&+o.q>0) receiveBottles(id,o.q); else{ RECV=true; renderDetail(); const m=document.getElementById("rcvq"); if(m) m.focus(); } } // no amount on the order: ask
+// The On order rows in the order they show, with rows just received holding their place.
+function onRows(){ const all=restockRows(true).filter(r=>r.g==="ord"), l=all.filter(r=>!JUST.has(r.slots[0]));
+  [...JUST.values()].sort((a,b)=>a.at-b.at).forEach(d=>l.splice(Math.max(0,Math.min(d.at,l.length)),0,all.find(r=>r.slots[0]===d.id)||{done:d,slots:[d.id],n:d.name})); return l; }
+function onAmount(id){ const t=orderSays(id).split(" "), o=orderOf(id), n=+t[0]||0; return {n:n||"",u:t[1]||"bottles",per:n?Math.round(+o.q/n):1}; } // what the row shows, and bottles in one of them
+function receiveRow(id){ const i=document.querySelector(`[data-rq="${id}"]`), a=onAmount(id), v=i?OrderList.cleanQty(i.value):null; if(!v){ if(i) i.focus(); return; } receiveBottles(id,v*a.per,true); }
+function leaveOrders(){ JUST.clear(); for(const k in RQ) delete RQ[k]; }
 // A manager counted a slot at h, or typed a building count. If that shows bottles the building didn't have, they came off the order.
 function countedIn(id,h){ const o=orderOf(id); if(!fbCan()||!o||o.s!=="ord") return null;
   const d=CountMath.arrived(h,onHand(id),slotsOf(id,o).filter(x=>x.id!==id)); return d>0?bringIn(id,d,Math.round(((onHand(id)||0)+d)*100)/100):null; }
@@ -1442,8 +1471,8 @@ document.getElementById("wprev").onclick=()=>turnBy(-1); document.getElementById
 /* ---------- slot card: slides up over the tower ---------- */
 let CARD=false;
 function openSlot(id,focus){ if(!S.slots[id]) return; sel=id; CARD=true; EMO.sel=null; PICK=null;
-  if(!document.getElementById("v-tower").classList.contains("on")) showView("tower");
-  document.getElementById("search").blur(); renderAll(); if(focus!==false) focusSlot(id,true); else if(mode==="wall") renderWall();
+  const find=document.getElementById("v-tower").classList.contains("on"); // from Restock or Manage it opens on top, and closing it leaves you there
+  document.getElementById("search").blur(); renderAll(); if(find){ if(focus!==false) focusSlot(id,true); else if(mode==="wall") renderWall(); }
   document.getElementById("sheet").hidden=false; document.body.style.overflow="hidden"; document.getElementById("panel").scrollTop=0;
   setTimeout(()=>{ const x=document.getElementById("xclose"); if(x) x.focus({preventScroll:true}); },60); }
 function closeSheet(){ if(!CARD) return; CARD=false; PICK=null; const p=document.getElementById("panel"); p.style.transform=""; document.getElementById("sheet").hidden=true; document.body.style.overflow=""; renderAll(true); }
@@ -1834,8 +1863,8 @@ function restockRows(all){
 }
 let SHOWORD=false;
 // Update the list in place: only what changed, never the number being typed. Rebuilding it would take the keyboard, or a tap, away mid-order.
-function morph(el,h){ const t=document.createElement("div"), ae=document.activeElement, typing=ae&&ae.dataset&&ae.dataset.oq&&el.contains(ae)?ae:null; t.innerHTML=h;
-  const ids=x=>[...x.querySelectorAll("[data-oq]")].map(i=>i.dataset.oq).join();
+function morph(el,h){ const t=document.createElement("div"), ae=document.activeElement, typing=ae&&ae.dataset&&(ae.dataset.oq||ae.dataset.rq)&&el.contains(ae)?ae:null; t.innerHTML=h;
+  const ids=x=>[...x.querySelectorAll("[data-oq],[data-rq]")].map(i=>i.dataset.oq||i.dataset.rq).join();
   if(typing&&(ids(el)!==ids(t)||el.childNodes.length!==t.childNodes.length)) return; // the list itself changed: wait until the box is left
   const kids=(x,y)=>{ const a=[...x.childNodes], b=[...y.childNodes]; if(a.length!==b.length) x.replaceChildren(...b); else a.forEach((n,i)=>node(n,b[i])); };
   const node=(x,y)=>{ if(x===typing) return; if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){ x.replaceWith(y); return; }
@@ -1861,10 +1890,15 @@ function renderRestock(){
   h+=sec("To order",P.length+" on the budget",P,r=>orow(r,stock(r)+(r.o.n?" · "+r.o.n:"")));
   h+=sec(P.length?"Below par, not planned":"Below par",B.length+(B.length===1?" wine":" wines"),B,r=>orow(r,stock(r)));
   h+=sec("Waiting",Hd.length+" held",Hd,r=>row(r,`<span class="lq"><span>Wait</span></span>`,"",stock(r)+(r.o.n?" · "+r.o.n:"")));
-  const back=r=>can?`<button type="button" class="btn" data-back="${esc(r.slots[0])}">Put back</button>`:"", off=[O.length&&O.length+" on order",D.length&&D.length+" not needed"].filter(Boolean).join(", ");
+  const back=r=>can?`<button type="button" class="btn" data-back="${esc(r.slots[0])}">Put back</button>`:"", off=[(O.length||SHOWORD&&JUST.size)&&O.length+" on order",D.length&&D.length+" not needed"].filter(Boolean).join(", ");
   if(off) h+=`<div class="ohid"><span>${off}${SHOWORD?"":" (hidden)"}</span><button class="btn" type="button" data-showord>${SHOWORD?"Hide":"Show"}</button></div>`;
   if(SHOWORD){
-    h+=sec("On order",O.length+" coming",O,r=>row(r,(t=>`<span class="lq g">${t?`<b>${t.split(" ")[0]}</b><span>${t.split(" ")[1]}</span>`:"<span>Coming</span>"}</span>`)(orderSays(r.slots[0])),"dim",stock(r)+(r.o.n?" · "+r.o.n:""))+(can?`<div class="oact"><button type="button" class="btn" data-rcv="${esc(r.slots[0])}">Received</button>${back(r)}</div>`:""));
+    const just=d=>`<div class="injust"><span>${esc(d.came)}. ${esc(d.where)}</span><button type="button" class="btn" data-inundo="${esc(d.id)}">Undo</button></div>`;
+    h+=sec("On order",O.length+" coming",onRows(),r=>{ const id=r.slots[0], d=JUST.get(id);
+      if(r.done) return `<div class="onr"><div class="lrow done"><span class="lc">${id}</span><span class="lm"><b>${esc(r.n)}</b><small>${esc(d.came)}. ${esc(d.where)}</small></span><span class="lq g"><b>✓</b><span>In</span></span></div><div class="oact"><button type="button" class="btn" data-inundo="${esc(id)}">Undo</button></div></div>`;
+      const a=onAmount(id), t=orderSays(id), sub=stock(r)+(r.o.n?" · "+r.o.n:"");
+      if(!can) return row(r,`<span class="lq g">${t?`<b>${a.n}</b><span>${a.u}</span>`:"<span>Coming</span>"}</span>`,"dim",sub);
+      return `<div class="onr"><div class="lrow onr"><button class="omain" data-slot="${id}"><span class="lc">${id}</span><span class="lm"><b>${esc(r.n)}</b><small>${esc(sub)}</small></span></button><div class="oq"><input data-rq="${id}" inputmode="numeric" autocomplete="off" value="${id in RQ?RQ[id]:a.n}" placeholder="#" aria-label="${a.u} of ${esc(r.n)} that came"><span>${a.u}</span></div></div><div class="oact"><button type="button" class="btn" data-rcv="${esc(id)}">Received</button>${back(r)}</div>${d?just(d):""}</div>`; });
     h+=sec("Not needed",D.length+" off the list",D,r=>`<div class="lrow off"><button class="omain" data-slot="${r.slots[0]}"><span class="lc">${r.slots[0]}</span><span class="lm"><b>${esc(r.n)}</b><small>${esc(stock(r)+(r.o.n?" · "+r.o.n:""))}</small></span></button>${back(r)}</div>`);
   }
   if(unk) h+=`<p class="note" style="margin-top:12px">${unk} slots have no building count, so they can't show up here.</p>`;
@@ -1888,9 +1922,9 @@ function renderRestock(){
 }
 { const el=document.getElementById("v-restock"); let t=null;
   const take=i=>{ const q=OrderList.cleanQty(i.value); if(q==null){ i.value=i.getAttribute("value"); return; } i.value=q; i.setAttribute("value",q); orderQty(i.dataset.oq,q); renderRestock(); };
-  el.addEventListener("focusin",e=>{ if(e.target.dataset.oq) e.target.select(); });
-  el.addEventListener("change",e=>{ const i=e.target; if(i.dataset.oq) take(i); else if(i.dataset.ck){ const r=rowOf(i.dataset.ck); i.toggleAttribute("checked",i.checked); if(r) savePick(r,{on:i.checked}); renderRestock(); } });
-  el.addEventListener("focusout",e=>{ if(e.target.dataset.oq){ clearTimeout(t); t=setTimeout(renderRestock,600); } }); // anything held back while typing
+  el.addEventListener("focusin",e=>{ if(e.target.dataset.oq||e.target.dataset.rq) e.target.select(); });
+  el.addEventListener("change",e=>{ const i=e.target; if(i.dataset.oq) take(i); else if(i.dataset.rq){ const v=OrderList.cleanQty(i.value); if(v) RQ[i.dataset.rq]=v; else{ delete RQ[i.dataset.rq]; i.value=i.getAttribute("value"); } renderRestock(); } else if(i.dataset.ck){ const r=rowOf(i.dataset.ck); i.toggleAttribute("checked",i.checked); if(r) savePick(r,{on:i.checked}); renderRestock(); } });
+  el.addEventListener("focusout",e=>{ if(e.target.dataset.oq||e.target.dataset.rq){ clearTimeout(t); t=setTimeout(renderRestock,600); } }); // anything held back while typing
   el.addEventListener("keydown",e=>{ if(!e.target.dataset.oq) return; const d=e.key==="Enter"||e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0; if(!d) return; e.preventDefault();
     const all=[...el.querySelectorAll("input[data-oq]")], n=all[all.indexOf(e.target)+d]; if(n) n.focus(); else e.target.blur(); });
   el.addEventListener("click",e=>{
@@ -1901,8 +1935,9 @@ function renderRestock(){
     if(e.target.closest("[data-onord]")){ clearChecked("ord"); return; }
     if(e.target.closest("[data-noneed]")){ clearChecked("drop"); return; }
     const bk=e.target.closest("[data-back]"); if(bk){ backOnList(bk.dataset.back); return; }
-    if(e.target.closest("[data-showord]")){ SHOWORD=!SHOWORD; renderRestock(); } }); }
-document.getElementById("v-restock").addEventListener("click",e=>{ const rc=e.target.closest("[data-rcv]"); if(rc){ receiveAll(rc.dataset.rcv); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
+    const iu=e.target.closest("[data-inundo]"); if(iu){ const d=JUST.get(iu.dataset.inundo); if(d) d.undo(); return; }
+    if(e.target.closest("[data-showord]")){ SHOWORD=!SHOWORD; leaveOrders(); renderRestock(); } }); }
+document.getElementById("v-restock").addEventListener("click",e=>{ const rc=e.target.closest("[data-rcv]"); if(rc){ receiveRow(rc.dataset.rcv); return; } const b=e.target.closest("[data-slot]"); if(b&&S.slots[b.dataset.slot]) openSlot(b.dataset.slot); });
 function renderUsage(){
   const since=Date.now()-usageDays*864e5, by={};
   for(const ev of S.log){ if(!ev||ev.d>=0||ev.t<since||ev.src==="bev"||ev.loc) continue; const nm=(ev.src==="toast"&&slot(ev.id).n)||ev.n||ev.id, k=nm.toLowerCase(); (by[k]=by[k]||{n:nm,q:0,last:0}); by[k].q=Math.round((by[k].q-ev.d)*100)/100; by[k].last=Math.max(by[k].last,ev.t); }
@@ -1952,7 +1987,7 @@ let MSEG="sheet";
 function showSub(){ document.querySelectorAll("#mseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.ms===MSEG)); ["sheet","usage","review"].forEach(k=>document.getElementById("v-"+k).classList.toggle("on",k===MSEG)); }
 function showView(v){ if(v==="sheet"||v==="usage"||v==="review"){ MSEG=v; showSub(); v="manage"; }
   document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v)); document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  if(v==="tower") resize(); else window.scrollTo(0,0); if(v==="restock") renderRestock(); if(v==="manage"&&LIVE&&AL.reg) alLoad(); }
+  if(v!=="restock") leaveOrders(); if(v==="tower") resize(); else window.scrollTo(0,0); if(v==="restock") renderRestock(); if(v==="manage"&&LIVE&&AL.reg) alLoad(); }
 document.getElementById("nav").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(b){ if(CARD) closeSheet(); showView(b.dataset.v); } };
 document.getElementById("mseg").onclick=e=>{ const b=e.target.closest("button[data-ms]"); if(b){ MSEG=b.dataset.ms; showSub(); } };
 let searchT=null;
@@ -1964,7 +1999,7 @@ document.getElementById("search").addEventListener("input",e=>{ clearTimeout(sea
 window.addEventListener("resize",resize);
 if(!STANDALONE) document.getElementById("moved").hidden=false;
 
-initStore(); resize(); setMode(mode);
+initStore(); resize(); setMode(mode); if(STANDALONE&&LIVE) startUpdates();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
 </script>
 </body>
