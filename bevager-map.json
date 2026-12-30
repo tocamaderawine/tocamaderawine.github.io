@@ -1,5 +1,5 @@
 {
-"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28. 2026-12-29: 101A, 102B, 104A, 127A, 129B, 203A, 218B, 232B and 233B hold new wines, listed by the names on their Bevager item requests (fix if the Director approves them under another name); Faiveley Mercurey moved 332C to 102C, Grange 336A to 127B, Patz-Hall 216A to 219A, and 216A, 332C and 336A are empty. 2026-12-30: 103C is now the Justin Girardin Pommard Les Vignots (was PYCM Saint Aubin); its Bevager request is waiting on approval, so check the item name once it is in.",
+"note": "Which Bevager (Craftable) wine items feed each tower slot, by exact Bevager item name (the leading 'Wine - ' left off). A slot's count is the summed on-hand of every listed item. Built 2026-11-22 from the Bevager item ids in the cellar map. 337B (Ace of Spades Gold MAG) is the Armand De Brignac Brut Gold LARGE FORMAT 1.5L item. 108A (now DuMol Pinot Noir) and 123A (now Lynch-Bages) are empty until those wines are set up in Bevager. 337C is empty (Sena 2009 MAG is no longer on the tower). 329B is empty (Lonesome Rock Chardonnay is no longer on the tower). 215A now holds Louis Roederer Cristal 2016 (was Vinsur Tresparauno Sparkling Brut, which has been removed). 202A now holds Sea Smoke Ten (was Du Coeur Stony Vine Syrah). keys: the tower's wine key for a slot whose wine changed since the original slot sheet (use the wine's Bevager name as shown in the app). The sync copies it into that slot's item as k, so the count lands on the right wine. 108C, 129B, 130C, 334C and 335B are empty: Domaine des Tours, Biondi Santi Rosso and Brunello, Alter Ego and Solaia came off the wine list 2026-12-28. 2026-12-29: 101A, 102B, 104A, 127A, 129B, 203A, 218B, 232B and 233B hold new wines, listed by the names on their Bevager item requests (fix if the Director approves them under another name); Faiveley Mercurey moved 332C to 102C, Grange 336A to 127B, Patz-Hall 216A to 219A, and 216A, 332C and 336A are empty. 2026-12-30: 103C is now the Justin Girardin Pommard Les Vignots (was PYCM Saint Aubin); its Bevager request is waiting on approval, so check the item name once it is in. 2026-12-30: Pol Roger (327A), the PYCMs (329C, 330A, 330B), Naudet Sancerre (330C), Pousse d'Or (332B) and Flor de Pingus (336B) came off the tower.",
 "keys": {
 "108A": "DuMol Pinot Noir",
 "123A": "Chateau Lynch-Bages Pauillac",
@@ -809,9 +809,7 @@
 "326C": [
 "Louis Roederer Cristal"
 ],
-"327A": [
-"Pol Roger Sir Winston Churchill"
-],
+"327A": [],
 "327B": [
 "Perrier Jouet Blason Rose Shape"
 ],
@@ -831,18 +829,10 @@
 "Fantesca Chardonnay"
 ],
 "329B": [],
-"329C": [
-"PYCM Bourgogne Chardonnay"
-],
-"330A": [
-"PYCM Au Bout du Monde"
-],
-"330B": [
-"PYCM Saint Aubin 1er Cru \"Hommage a Marguerite\""
-],
-"330C": [
-"Domaine Naudet Sancerre"
-],
+"329C": [],
+"330A": [],
+"330B": [],
+"330C": [],
 "331A": [
 "Browne Family Cabernet Sauvignon"
 ],
@@ -855,9 +845,7 @@
 "332A": [
 "Coche-Dury Bourgogne Pinot Noir"
 ],
-"332B": [
-"Dom Pousse d'Or Corton Clos du Roi Grand Cru Pinot Noir"
-],
+"332B": [],
 "332C": [],
 "333A": [
 "Dom Hudelot-Baillet Bonnes Mares Grand Cru"
@@ -882,9 +870,7 @@
 "335B": [],
 "335C": [],
 "336A": [],
-"336B": [
-"Dominio de Pingus \"Flor de Pingus\" Ribera del Duero"
-],
+"336B": [],
 "336C": [
 "Billecart Salmon Brut Rose LARGE FORMAT (1.5L)",
 "Billecart Salmon Brut Rose LARGE FORMAT"
