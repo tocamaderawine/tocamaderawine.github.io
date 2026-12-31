@@ -261,3 +261,13 @@ test("counted in: the wine's other slots count once, and old counts there don't 
   assert.equal(CM.arrived(12, 12, [now(12), old(19)]), 12);
   assert.equal(CM.arrived(12, 24, [now(12), now(12)]), 12);
 });
+
+test("the weekly audit is stamped the morning after its date, so later deliveries survive it", () => {
+  const { execFileSync } = require("node:child_process"), path = require("node:path");
+  const stamp = (t, audit) => +execFileSync("python3", ["-c", "import sys;sys.path.insert(0,sys.argv[1]);import audit_counts as a;print(a.stamp(int(sys.argv[2]),sys.argv[3]))", path.join(__dirname, "..", "tools"), String(t), audit], { encoding: "utf8" });
+  const az = s => Date.parse(s + "-07:00");
+  assert.equal(stamp(az("2026-12-30T16:28:27"), "12/29"), az("2026-12-30T05:00:00")); // emailed the next afternoon
+  assert.equal(stamp(az("2026-12-30T01:10:00"), "12/29"), az("2026-12-30T01:10:00")); // emailed that same night
+  assert.equal(stamp(az("2027-01-01T15:00:00"), "12/31"), az("2027-01-01T05:00:00")); // across New Year
+  assert.equal(stamp(az("2026-12-30T16:28:27"), ""), az("2026-12-30T16:28:27"));      // no date on the report
+});

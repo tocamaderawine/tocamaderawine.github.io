@@ -4,7 +4,7 @@ Staff copy of the wine tower map: where every wine sits, how many are on hand, a
 
 - `index.html` is the app.
 - `wines.js` holds the slot map.
-- `counts.js` is rewritten by the weekly Bevager pull. A Bevager count never overwrites a slot that was counted in the app after the audit date. An entry with `n` also renames the slot.
+- `counts.js` is rewritten by the weekly Bevager pull. A Bevager count never overwrites a slot that was counted in the app after the audit date. The audit is stamped 5 AM the next morning, however late the email comes. An entry with `n` also renames the slot.
 
 Staff address: https://tocamaderawine.github.io
 
@@ -13,7 +13,7 @@ Staff address: https://tocamaderawine.github.io
 Managers type bottle counts and check wines right on the Restock page. `order-list.js` holds the rules.
 
 - **Send to Claude** opens a new Claude chat with the checked wines filled in (and copies the same text). Claude builds a draft order in Bevager. It never sends or submits an order; Ben does that.
-- Sent wines, and checked ones marked **On order** or **Don't need**, leave the list. They stay hidden behind **Show** at the bottom, where **Put back** returns them. Each wine on order has its amount in the row (change it if only some came). One tap on **Received** puts the whole order in the wine's slots (split evenly) and the building count, and clears On order. A manager counting the bottles in by hand, in the slot or the building count, does the same; fewer bottles than ordered leaves the rest on order.
+- Sent wines, and checked ones marked **On order** or **Don't need**, leave the list. They stay hidden behind **Show** at the bottom, where **Put back** returns them. Each wine on order has its amount in the row (change it if only some came). One tap on **Received** puts the whole order in the wine's slots (split evenly) and the building count, and clears On order. The number buttons on a wine raise the building count whenever the slot holds more than the building had, on order or not. A manager counting the bottles in by hand, in the slot or the building count, does the same; fewer bottles than ordered leaves the rest on order.
 - The reorder sheet can't put a wine back to To order while the app has it on order or not needed.
 - Each number is in bottles or cases; tap the word under it to switch. By-the-glass wines (three slots) start in cases. Case sizes are in `order-list.js`. An order is saved in bottles (`q`) with its case size (`p`), and shows as cases when it comes out whole.
 - A typed number or check lapses after 14 days, or when another wine takes the slot.

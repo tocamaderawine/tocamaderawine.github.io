@@ -773,7 +773,7 @@ function fbAdopt(){ // rebuild what's on screen from the shared copy, keeping an
   if(fb.sentD){ if(S.sent) n.sent=S.sent; else delete n.sent; }
   S=n; fbLogBuild();
   if(applyBTG(S)&&fbCan()){ S.rev=Date.now(); fbMark(null); }
-  if(window.COUNTS&&window.COUNTS.t>(S.syncT||0)){ const before=fbCan()?wineSnap():null; if(applySync(window.COUNTS,true)&&fbCan()){ S.rev=Date.now(); bevDrops(before,window.COUNTS); fbMark(null); } }
+  if(window.COUNTS&&window.COUNTS.t>(S.syncT||0)){ const before=fbCan()?wineSnap():null; if(applySync(window.COUNTS,true)&&fbCan()){ S.rev=Date.now(); bevDrops(before,window.COUNTS); fbMark(null); (window.COUNTS.void||[]).forEach(k=>undoTap(k)); } } // void: log lines a corrected count takes back
   if(!S.slots[sel]) sel=slotList()[0].id;
   renderAll(true);
 }
@@ -1068,10 +1068,10 @@ function startUpdates(){ checkUpdate(); setInterval(()=>{ if(!document.hidden) c
   if(b&&Date.now()-b.t<60000&&b.v!=="tower"){ showView(b.v); SHOWORD=!!b.ord; let n=0; const iv=setInterval(()=>{ if(fb.got||n++>60){ clearInterval(iv); renderAll(true); scrollTo(0,b.y); } },150); } }
 let renderT=null; function soon(){ clearTimeout(renderT); renderT=setTimeout(()=>renderAll(true),60); }
 async function fbPublic(method,path,body){ const r=await fetch(fbUrl(path),{method,headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)}); if(!r.ok) throw {status:r.status}; return r.json(); }
-function showToast(msg,undo,err){ const el=document.getElementById("toast"); tap.undo=undo||null; clearTimeout(tap.toastT);
-  el.className=err?"err":""; el.innerHTML=`<span>${esc(msg)}</span>${undo?`<button id="undo">Undo</button>`:""}`; el.hidden=false;
+function showToast(msg,undo,err,add){ const el=document.getElementById("toast"); tap.undo=undo||null; tap.add=add?add.fn:null; clearTimeout(tap.toastT);
+  el.className=err?"err":""; el.innerHTML=`<span>${esc(msg)}</span>${add?`<button id="tadd">${esc(add.label)}</button>`:""}${undo?`<button id="undo">Undo</button>`:""}`; el.hidden=false;
   tap.toastT=setTimeout(()=>{ el.hidden=true; tap.undo=null; },undo?9000:6000); }
-document.getElementById("toast").addEventListener("click",e=>{ if(e.target.closest("#undo")&&tap.undo){ const u=tap.undo; tap.undo=null; document.getElementById("toast").hidden=true; u(); } });
+document.getElementById("toast").addEventListener("click",e=>{ if(e.target.closest("#tadd")&&tap.add){ const f=tap.add; tap.add=null; f(); return; } if(e.target.closest("#undo")&&tap.undo){ const u=tap.undo; tap.undo=null; document.getElementById("toast").hidden=true; u(); } });
 function tapFail(e){ showToast(e&&e.hadAuth?"Not saved. Wait a second and tap again. If it keeps failing, tell Ben.":(e&&(e.status===401||e.status===403)?"Not saved. The database isn't taking taps yet. Tell Ben.":"Not saved. Check the connection and tap again."),null,true); }
 const GLASS_NAMES=(()=>{ const s=new Set(), rows=SHEET["300"]&&SHEET["300"].rows||{}; for(const r in rows) if(+r>=302&&+r<=321) (rows[r]||[]).forEach(n=>{ if(n) s.add(cnorm(n)); }); return s; })();
 function isGlassWine(id){ const s=slot(id); if(!s||!s.n) return false; if(/\bBTG\b/i.test(s.n)||GLASS_NAMES.has(cnorm(s.n))) return true;
@@ -1156,8 +1156,15 @@ async function putShelf(id,rec){
   setTimeout(()=>{ if(shelf.opt[id]===shown){ delete shelf.opt[id]; soon(); } },5000);
   return true;
 }
-function countHere(id,n,quiet){ n=Math.max(0,Math.min(99,Math.round(+n))); if(isNaN(n)||!slot(id).n) return; const prev=[[id,shelfRec(id)]], b=countedIn(id,n); if(!b) return setHere(id,n,quiet);
-  setHere(id,n,true); renderAll(true); showToast(slot(id).n+": "+id+" has "+n+", building has "+onHand(id)+". "+(b.left?b.left.trim():"Off order."),()=>{ b.undo(); shelfBack(prev); renderAll(true); }); }
+// Someone set a slot's count by hand. From a manager it raises the building count too when the slots now hold more than the
+// building had. When it could be bottles moved from the back, the building stays and the message offers to add them.
+function countHere(id,n,quiet){
+  n=Math.max(0,Math.min(99,Math.round(+n))); if(isNaN(n)||!slot(id).n) return;
+  const was=here(id)||0, prev=[[id,shelfRec(id)]], b=countedIn(id,n), more=fbCan()&&!quiet?n-was-(b?b.n:0):0; if(!b&&more<=0) return setHere(id,n,quiet);
+  setHere(id,n,true); renderAll(true);
+  showToast(slot(id).n+": "+id+" has "+n+", building has "+onHand(id)+"."+(b&&b.order?" "+(b.left?b.left.trim():"Off order."):""),()=>{ if(b) b.undo(); shelfBack(prev); renderAll(true); },false,
+    more>0&&!b?{label:"Add "+more+" to building",fn:()=>{ const h=Math.round(((onHand(id)||0)+more)*100)/100, a=raise(id,more,h); renderAll(true); showToast(slot(id).n+": building has "+h+"."+(a.order&&!a.left?" Off order.":a.left||""),()=>{ a.undo(); shelfBack(prev); renderAll(true); }); }}:null);
+}
 function setHere(id,n,quiet){
   n=Math.max(0,Math.min(99,Math.round(+n))); if(isNaN(n)||!slot(id).n) return;
   const prev=shelfRec(id), serverPrev=prev&&!prev.local?prev:null, f=Math.max(prev&&prev.f||0,n);
@@ -1325,9 +1332,14 @@ function onRows(){ const all=restockRows(true).filter(r=>r.g==="ord"), l=all.fil
 function onAmount(id){ const t=orderSays(id).split(" "), o=orderOf(id), n=+t[0]||0; return {n:n||"",u:t[1]||"bottles",per:n?Math.round(+o.q/n):1}; } // what the row shows, and bottles in one of them
 function receiveRow(id){ const i=document.querySelector(`[data-rq="${id}"]`), a=onAmount(id), v=i?OrderList.cleanQty(i.value):null; if(!v){ if(i) i.focus(); return; } receiveBottles(id,v*a.per,true); }
 function leaveOrders(){ JUST.clear(); for(const k in RQ) delete RQ[k]; }
-// A manager counted a slot at h, or typed a building count. If that shows bottles the building didn't have, they came off the order.
-function countedIn(id,h){ const o=orderOf(id); if(!fbCan()||!o||o.s!=="ord") return null;
-  const d=CountMath.arrived(h,onHand(id),slotsOf(id,o).filter(x=>x.id!==id)); return d>0?bringIn(id,d,Math.round(((onHand(id)||0)+d)*100)/100):null; }
+// A manager counted a slot at h. If the slots now hold bottles the building didn't have, they just came in.
+function countedIn(id,h){ if(!fbCan()) return null; const o=orderOf(id), ord=o&&o.s==="ord", since=ord?+o.t||0:countT(id);
+  const others=sibs(id).filter(k=>k!==id).map(k=>{ const r=shelfRec(k); return {h:here(k),fresh:!!(r&&(r.t||0)>since)}; }), d=CountMath.arrived(h,onHand(id),others);
+  return d>0?raise(id,d,Math.round(((onHand(id)||0)+d)*100)/100):null; }
+// Building count up to house. On order, the n bottles come off the order too.
+function raise(id,n,house){ const o=orderOf(id); if(o&&o.s==="ord") return Object.assign(bringIn(id,n,house),{n,order:true});
+  const was=sibs(id).map(k=>[k,S.slots[k].c,S.slots[k].ct]); setAll(id,house); touch(sibs(id));
+  return {n,left:"",undo:()=>{ was.forEach(([k,c,ct])=>{ const s=S.slots[k]; if(!s) return; s.c=c; if(ct) s.ct=ct; else delete s.ct; }); touch(was.map(x=>x[0])); }}; }
 function ordText(o,id){ if(!o) return ""; const q=orderSays(id); return ORD[o.s]+(o.s==="ord"&&q?" · "+q+" coming":o.s==="plan"&&q?" · "+q+" planned":"")+(o.n?" · "+o.n:""); }
 function pull(id){ const s=slot(id); if(s.c>0) logEvent(id,-1); setAll(id,(s.c==null||s.c<=0)?0:Math.max(0,Math.round((s.c-1)*100)/100)); touch(sibs(id)); renderAll(); }
 function add(id){ const s=slot(id); logEvent(id,1); setAll(id,(s.c==null?0:s.c)+1); touch(sibs(id)); renderAll(); }

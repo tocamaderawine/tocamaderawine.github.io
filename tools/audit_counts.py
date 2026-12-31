@@ -3,12 +3,14 @@
 
   python3 tools/audit_counts.py REPORT.xlsx --t EMAIL_MS [--dry]
 
-EMAIL_MS is the report email's received time in milliseconds (the site subtracts taps made after it).
+EMAIL_MS is the report email's received time in milliseconds. The counts are stamped 5 AM the morning after the audit
+date (see stamp), so bottles taken or received in the app after that still count.
 Wine rows only. Each slot's count is the summed TOTAL of the Bevager items bevager-map.json lists for
 it (names compared ignoring case, punctuation, a leading "Wine - ", and a trailing vintage or bottle size, so every vintage of a wine adds up). Unmatched slots are left out,
 never written as 0. Prints a JSON report; exits 3 without writing if fewer than half the slots match.
 """
 import json, os, re, sys, unicodedata
+from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xlsx_rows
 
@@ -39,6 +41,17 @@ def audit_date(z, shared, sheets):
                 m = re.match(r"(\d{1,2})/(\d{1,2})", str(r[1]))
                 if m: return "%d/%d" % (int(m.group(1)), int(m.group(2)))
     return ""
+
+
+def stamp(t, audit):
+    """When the audit's counts were true: 5 AM Arizona the morning after its date, never later than the email.
+    The email can land the next afternoon, and anything received in the app by then must not be overwritten."""
+    m = re.match(r"(\d{1,2})/(\d{1,2})$", audit or "")
+    if not m: return t
+    sent = datetime.fromtimestamp(t / 1000, timezone(timedelta(hours=-7)))
+    day = datetime(sent.year, int(m.group(1)), int(m.group(2)), 5, tzinfo=sent.tzinfo)
+    if day - sent > timedelta(days=60): day = day.replace(year=sent.year - 1)
+    return min(t, int((day + timedelta(days=1)).timestamp() * 1000))
 
 
 def main():
@@ -108,7 +121,7 @@ def main():
         report["error"] = "fewer than half the slots matched; counts.js not written"
         print(json.dumps(report, indent=1)); sys.exit(3)
     if not dry:
-        body = {"t": t, "src": "Bevager audit", "audit": report["audit"], "items": out}
+        body = {"t": stamp(t, report["audit"]), "src": "Bevager audit", "audit": report["audit"], "items": out}
         with open(os.path.join(ROOT, "counts.js"), "w") as f:
             f.write("// Rewritten by the weekly Bevager pull (tools/audit_counts.py). Same shape as SEED: {t, src, audit, items:{slot:{c, k?}}}.\n")
             f.write("window.COUNTS=" + json.dumps(body, separators=(",", ":")) + ";\n")
