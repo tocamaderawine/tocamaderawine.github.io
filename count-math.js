@@ -30,6 +30,22 @@
   // left is bottles received. Other "bev" lines are audit drops, which change the count itself.
   function isDep(e) { return !!e && e.src === "bev" && typeof e.note === "string" && e.note.slice(0, 5) === "sync "; }
 
+  // What a sync has to write for one wine and one run of days, so its log line matches Bevager.
+  // prev is the line already there, or null. to is when the numbers stop: the end of the day, or the time of the
+  // pull while the day is still going. Each pull replaces the line's numbers, so nothing is counted twice.
+  // null = nothing to write. more = bottles received since the last pull. changed is false when only `to` moved on.
+  function syncLine(prev, sold, rcv, from, to) {
+    var r3 = function (v) { return Math.round(v * 1000) / 1000; };
+    sold = r3(Math.max(0, +sold || 0)); rcv = r3(Math.max(0, +rcv || 0));
+    if (!prev) return sold || rcv ? { q: sold, left: rcv, d: r3(rcv - sold) || 0, from: from, to: to, more: rcv, changed: true } : null;
+    if (+prev.to > to) return null; // the line already has later numbers than these
+    var q = +prev.q || 0, left = +prev.left || 0;
+    var changed = Math.abs(sold - q) >= 0.02 || Math.abs(rcv - left) >= 0.02; // less than that is rounding
+    if (!changed && +prev.to === to) return null;
+    if (!changed) { sold = q; rcv = left; }
+    return { q: sold, left: rcv, d: r3(rcv - sold) || 0, from: from, to: to, more: Math.max(0, r3(rcv - left)), changed: changed };
+  }
+
   // One counted movement. house:false is a by-the-glass bottle grab: it leaves the
   // slot but stays in the building, because the glasses already come off the house count.
   function toRec(e) {
@@ -269,7 +285,7 @@
   }
 
   return {
-    nrm: nrm, cnorm: cnorm, wineKey: wineKey, indexLog: indexLog, isDep: isDep, bizDay: bizDay, bizStart: bizStart, bizEnd: bizEnd, tapsSince: tapsSince,
+    nrm: nrm, cnorm: cnorm, wineKey: wineKey, indexLog: indexLog, isDep: isDep, syncLine: syncLine, bizDay: bizDay, bizStart: bizStart, bizEnd: bizEnd, tapsSince: tapsSince,
     used: used, onHand: onHand, here: here, applySync: applySync, receiveUpdate: receiveUpdate, receiveInto: receiveInto, arrived: arrived,
     fuzzyIncludes: fuzzyIncludes, matchIds: matchIds, hitRank: hitRank, editsAtMost1: editsAtMost1
   };

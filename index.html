@@ -948,8 +948,9 @@ function reviewList(){
 }
 function btl(v){ v=Math.round(v*100)/100; return v+(v===1?" bottle":" bottles"); }
 /* ---------- Bevager sync: a manager taps Sync and Bevager's sales by business day (glasses as part bottles,
-   plus anything received) land in Review, one line per wine. bevsync.json is refreshed every morning from
-   Bevager's emailed Inventory Restock report. Days Bevager covers replace staff taps for that wine (count-math.js). ---------- */
+   plus anything received) land in Review, one line per wine and day. bevsync.json is refreshed every morning from
+   Bevager's emailed Inventory Restock report, and may also hold today's sales so far (`today`, up to asof). A later
+   sync updates the same line (CountMath.syncLine). Days Bevager covers replace staff taps for that wine (count-math.js). ---------- */
 const BEV={busy:false};
 function bevDay(d){ if(!d) return ""; return new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}); }
 function depLines(){ return S.log.filter(e=>CountMath.isDep(e)); }
@@ -957,10 +958,13 @@ function depLines(){ return S.log.filter(e=>CountMath.isDep(e)); }
 function auditDay(){ const a=S.sync&&S.sync.audit, m=/^(\d{1,2})\/(\d{1,2})/.exec(String(a||"")); if(!m||!S.sync.t) return "";
   let y=new Date(S.sync.t).getUTCFullYear(); const d=y+"-"+String(m[1]).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0"); return d>new Date(S.sync.t).toISOString().slice(0,10)?(y-1)+d.slice(4):d; }
 function bevThrough(){ let to=""; for(const e of depLines()){ const d=String(e.note).split(" ")[2]||""; if(d>to) to=d; } return to; }
+// "Thu, 12/31", or "Fri, 1/1 as of 9:40 PM" while that day's lines stop partway through it.
+function bevThroughTxt(day){ let to=0; for(const e of depLines()) if(String(e.note).split(" ")[2]===day&&+e.to>to) to=+e.to;
+  return bevDay(day)+(to&&to<CountMath.bizEnd(day)?" as of "+new Date(to).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Phoenix"}):""); }
 function renderBev(){
   const row=document.getElementById("bevrow"); if(!row) return; const can=LIVE&&fbCan(); row.hidden=!can; if(!can) return;
   if(!ORDS.tried&&fb.got){ ORDS.tried=true; setTimeout(applyOrders,0); }
-  const th=bevThrough(); document.getElementById("bevmsg").textContent=th?"Bevager sales are in through "+bevDay(th)+".":"Bring Bevager's sales and depletions into Review.";
+  const th=bevThrough(); document.getElementById("bevmsg").textContent=th?"Bevager sales are in through "+bevThroughTxt(th)+".":"Bring Bevager's sales and depletions into Review.";
   const b=document.getElementById("bevsync"); b.disabled=BEV.busy; b.textContent=BEV.busy?"Syncing…":"Sync with Bevager";
 }
 async function syncBev(){
@@ -968,32 +972,40 @@ async function syncBev(){
   let data=null; try{ const r=await fetch("bevsync.json?v="+Date.now(),{cache:"no-store"}); if(r.ok) data=await r.json(); }catch(x){}
   BEV.busy=false;
   if(!data||!Array.isArray(data.entries)){ renderBev(); showToast("Couldn't get the Bevager numbers. Check the connection and try again.",null,true); return; }
-  const have=new Set(depLines().map(e=>e.note+"|"+(e.w||e.id))), now=Date.now(); let n=0, last="", skipped=0;
-  const audDay=auditDay();
-  for(const en of data.entries){
+  const have=new Map(), now=Date.now(), redo=[]; let n=0, k=0, last="", skipped=0;
+  for(const e of depLines()){ const h=e.note+"|"+(e.w||e.id); if(!have.has(h)) have.set(h,e); }
+  const put=(key,ev)=>{ fb.pend[key]=ev; if(fb.logs.v&&fb.logs.v[key]) fb.logs.v[key]=ev; fb.logQ.push([key,ev]); k++; };
+  const change=(was,up)=>{ const ev=Object.assign({},was,{q:up.q,left:up.left,d:up.d,to:up.to}); delete ev._k; put(was._k,ev); if(up.changed){ n++; redo.push(was._k); } };
+  const audDay=auditDay(), days=data.entries.slice(), td=data.today;
+  if(td&&td.asof&&!days.some(e=>e&&e.to>=td.to)) days.push(td);
+  for(const en of days){
     if(!en||!en.items||!en.from||!en.to) continue; if(en.to>last) last=en.to;
-    const from=CountMath.bizStart(en.from), to=CountMath.bizEnd(en.to), note="sync "+en.from+" "+en.to, seen=new Set();
+    const from=CountMath.bizStart(en.from), end=CountMath.bizEnd(en.to), to=en.asof?Math.min(+en.asof,end):end, note="sync "+en.from+" "+en.to, seen=new Set();
     for(const [sid,it] of Object.entries(en.items)){
       const ids=(Array.isArray(it.ids)&&it.ids.length?it.ids:[sid]).filter(k=>S.slots[k]&&S.slots[k].n); if(!ids.length) continue;
       const id=ids[0], w=wineKey(id); if(seen.has(w)) continue; seen.add(w);
-      if(have.has(note+"|"+w)) continue;
-      const sold=Math.max(0,+it.s||0), rcv=Math.max(0,+it.r||0), d=Math.round((rcv-sold)*1000)/1000; if(!sold&&!rcv) continue;
+      const was=have.get(note+"|"+w), up=CountMath.syncLine(was,it.s,it.r,from,to); if(!up) continue;
       const ct=countT(id), byAudit=ct===S.syncT&&audDay&&audDay<en.from; // the audit's count, taken before these days
       if(ct>from+60000&&!byAudit){ skipped++; continue; } // counted or received again during these days: that count already has them
-      const ev={t:now,id,n:slot(id).n,w,d,src:"bev",note,q:sold,left:rcv,from,to};
-      const key=now+"-s"+(n++)+Math.random().toString(36).slice(2,6); fb.pend[key]=ev; fb.logQ.push([key,ev]);
-      if(rcv>0){ const o=orderOf(id); if(o&&o.s==="ord"){ const upd=CountMath.receiveUpdate(o,rcv); if(upd.accepted){ sibs(id).forEach(k=>{ const sl=S.slots[k]; if(!sl) return; if(upd.order) sl.o=Object.assign({},upd.order); else delete sl.o; }); touch(sibs(id)); } } }
+      if(was) change(was,up);
+      else{ put(now+"-s"+k+Math.random().toString(36).slice(2,6),{t:now,id,n:slot(id).n,w,d:up.d,src:"bev",note,q:up.q,left:up.left,from,to}); n++; }
+      if(up.more>0){ const o=orderOf(id); if(o&&o.s==="ord"){ const upd=CountMath.receiveUpdate(o,up.more); if(upd.accepted){ sibs(id).forEach(k=>{ const sl=S.slots[k]; if(!sl) return; if(upd.order) sl.o=Object.assign({},upd.order); else delete sl.o; }); touch(sibs(id)); } } }
     }
+    for(const [h,was] of have) if(was.note===note&&+was.to<to&&!seen.has(was.w||was.id)){ // rung in during the day, then voided
+      const up=CountMath.syncLine(was,0,was.left,from,to); if(up) change(was,up); }
   }
-  fbLogBuild(); if(n) fbMark(); await applyOrders(); renderAll(true);
+  fbLogBuild(); if(k) fbMark();
+  const again=redo.filter(x=>approvedAt(x)); // a line that changed after it was approved goes back in Review
+  if(again.length){ const b={}; again.forEach(x=>{ b[x]=null; REV.opt[x]=null; }); fbReq("PATCH","tower/ok",b,true).catch(()=>{}).then(()=>setTimeout(()=>{ again.forEach(x=>delete REV.opt[x]); soon(); },3000)); }
+  await applyOrders(); renderAll(true);
   const tail=skipped?" "+skipped+(skipped===1?" wine was":" wines were")+" counted again since, so they keep that count.":"";
-  if(n){ MSEG="review"; showSub(); showToast("Synced Bevager through "+bevDay(last)+". "+n+(n===1?" wine is":" wines are")+" in Review."+tail); }
-  else showToast("Already up to date through "+bevDay(bevThrough()||last)+". Bevager adds each day's sales the next morning."+tail);
+  if(n){ MSEG="review"; showSub(); showToast("Synced Bevager through "+bevThroughTxt(last)+". "+n+(n===1?" wine is":" wines are")+" in Review."+tail); }
+  else showToast("Already up to date through "+bevThroughTxt(bevThrough()||last)+"."+tail);
 }
 document.getElementById("bevsync").onclick=syncBev;
 function revWhat(e){
   if(e.src==="toast") return "Toast: "+(e.oz?(e.q||1)+(e.q>1?" glasses":" glass")+" ("+e.oz+" oz), "+btl(-e.d):(e.q||1)+(e.q>1?" bottles":" bottle")+" sold")+(e.n&&cnorm(e.n)!==cnorm(slot(e.id).n)?" · "+e.n:"")+(e.chk?" · check "+e.chk:"")+(e.tbl?" · "+e.tbl:"");
-  if(CountMath.isDep(e)){ const p=String(e.note).split(" "); return "Bevager "+(p[1]===p[2]?bevDay(p[1]):bevDay(p[1])+" to "+bevDay(p[2]))+": sold "+btl(+e.q||0)+(+e.left?", received "+btl(+e.left):""); }
+  if(CountMath.isDep(e)){ const p=String(e.note).split(" "); return "Bevager "+(p[1]===p[2]?bevDay(p[1]):bevDay(p[1])+" to "+bevDay(p[2]))+(+e.to<CountMath.bizEnd(p[2])?" so far":"")+": sold "+btl(+e.q||0)+(+e.left?", received "+btl(+e.left):""); }
   if(e.src==="bev") return "Bevager audit"+(e.au?" "+e.au:"")+": "+e.from+" down to "+e.to;
   const n=Math.round(-(e.d)||0)||1; return (n===1?"Took one":"Took "+n)+(e.loc?" · slot only, by the glass":""); }
 function whenTxt(t){ const d=new Date(t), today=new Date().toDateString()===d.toDateString(); return (today?"Today ":d.toLocaleDateString(undefined,{weekday:"short"})+" ")+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }

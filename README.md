@@ -18,6 +18,10 @@ Managers type bottle counts and check wines right on the Restock page. `order-li
 - Each number is in bottles or cases; tap the word under it to switch. By-the-glass wines (three slots) start in cases. Case sizes are in `order-list.js`. An order is saved in bottles (`q`) with its case size (`p`), and shows as cases when it comes out whole.
 - A typed number or check lapses after 14 days, or when another wine takes the slot.
 
+## Bevager sales
+
+`bevsync.json` is what **Sync with Bevager** reads. The morning job adds the finished day from Bevager's 9 AM email (`entries`). During service, `today` holds that night's sales so far, from Bevager's Depletion Summary report, up to `asof`. Each sync updates the same line for a wine and day, so a later pull never counts a bottle twice, and a line that changed after it was approved goes back in Review. `tools/bevsync.mjs` writes both; its header lists the fields.
+
 ## Updates
 
 An open copy of the app checks `sw.js` when it's brought back to the front and every 5 minutes. When the number in it goes up, the app reloads itself once nobody is typing, saving or looking at a wine. Bump that number with every change to the app.

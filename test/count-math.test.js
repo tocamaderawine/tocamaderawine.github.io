@@ -271,3 +271,54 @@ test("the weekly audit is stamped the morning after its date, so later deliverie
   assert.equal(stamp(az("2027-01-01T15:00:00"), "12/31"), az("2027-01-01T05:00:00")); // across New Year
   assert.equal(stamp(az("2026-12-30T16:28:27"), ""), az("2026-12-30T16:28:27"));      // no date on the report
 });
+
+// A day still in progress: the evening pull brings in tonight's sales so far, and each later pull (then the
+// morning's final numbers) updates the same line, so a bottle is never counted twice.
+const D1 = CM.bizStart("2027-01-01"), END1 = CM.bizEnd("2027-01-01"), NINE = Date.parse("2027-01-02T04:00:00Z"), ELEVEN = NINE + 2 * 3600e3;
+const line = (w, f, t) => Object.assign({ src: "bev", note: "sync 2027-01-01 2027-01-01", id: "118B", w, t }, f);
+
+test("sync: a wine with no line yet gets one, up to the time of the pull", () => {
+  assert.deepEqual(CM.syncLine(null, 2, 0, D1, NINE), { q: 2, left: 0, d: -2, from: D1, to: NINE, more: 0, changed: true });
+  assert.equal(CM.syncLine(null, 0, 0, D1, NINE), null);
+});
+
+test("sync: a later pull replaces the line's numbers instead of adding to them", () => {
+  const first = line("Caymus", CM.syncLine(null, 2, 0, D1, NINE), NINE);
+  const upd = CM.syncLine(first, 3, 0, D1, END1);
+  assert.deepEqual(upd, { q: 3, left: 0, d: -3, from: D1, to: END1, more: 0, changed: true });
+  const r = hand([Object.assign({}, first, upd)], { id: "118B", c: 10, ct: D1, w: "Caymus" });
+  assert.equal(r.on, 7);
+});
+
+test("sync: same numbers twice change nothing; rounding is not a change", () => {
+  const done = line("Jeio", { q: 6.11, left: 0, d: -6.11, from: D1, to: END1 }, ELEVEN);
+  assert.equal(CM.syncLine(done, 6.11, 0, D1, END1), null);
+  assert.equal(CM.syncLine(done, 6.112, 0, D1, END1), null);
+});
+
+test("sync: older numbers never undo newer ones", () => {
+  const done = line("Jeio", { q: 6, left: 0, d: -6, from: D1, to: END1 }, ELEVEN);
+  assert.equal(CM.syncLine(done, 2, 0, D1, NINE), null);
+});
+
+test("sync: a tap after the pull counts until the next pull covers it", () => {
+  const first = line("Caymus", CM.syncLine(null, 1, 0, D1, NINE), NINE);
+  const before = { t: NINE - 600e3, id: "118B", w: "Caymus", d: -1, src: "tap" }, after = { t: NINE + 600e3, id: "118B", w: "Caymus", d: -1, src: "tap" };
+  const slot = { id: "118B", c: 10, ct: D1, w: "Caymus" };
+  assert.equal(hand([first, before, after], slot).on, 8);          // Bevager's 1, plus the tap it can't know about yet
+  const same = CM.syncLine(first, 1, 0, D1, END1);                 // nothing more sold, but the whole day is covered now
+  assert.equal(same.changed, false);
+  assert.equal(same.to, END1);
+  assert.equal(hand([Object.assign({}, first, same), before, after], slot).on, 9);
+});
+
+test("sync: a sale voided after the pull goes back in the count, and only new bottles count as received", () => {
+  const first = line("Caymus", CM.syncLine(null, 2, 6, D1, NINE), NINE);
+  const upd = CM.syncLine(first, 1, 12, D1, END1);
+  assert.equal(upd.q, 1);
+  assert.equal(upd.d, 11);
+  assert.equal(upd.more, 6);
+  const gone = CM.syncLine(first, 0, 6, D1, END1);
+  assert.equal(gone.q, 0);
+  assert.equal(gone.d, 6);
+});

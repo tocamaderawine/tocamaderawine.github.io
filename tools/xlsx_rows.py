@@ -12,6 +12,8 @@ one object per row keyed by the header names (lowercase), e.g. {"item": ..., "ca
 import json, re, sys, zipfile
 import xml.etree.ElementTree as ET
 
+SAME = {"item name": "item", "depletions": "depleted"}  # the Inventory Restock email now uses these names
+
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 
@@ -69,7 +71,7 @@ def items(z, shared, sheets):
     for name, part in sheets:
         rs = rows(z, shared, part)
         for i, r in enumerate(rs[:40]):
-            head = [str(x).strip().lower() for x in r]
+            head = [SAME.get(str(x).strip().lower(), str(x).strip().lower()) for x in r]
             if "item" in head and ("category" in head or "depleted" in head):
                 res = []
                 for r2 in rs[i + 1:]:
